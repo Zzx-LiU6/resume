@@ -141,7 +141,3 @@ npm start
 | `pptxgenjs` | PPTX 导出 |
 | `html-to-pptx` | HTML 转 PPTX |
 | `@vercel/analytics` | 访问统计 |
-
-## 📄 License
-
-MIT
