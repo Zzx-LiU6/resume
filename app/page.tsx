@@ -55,7 +55,7 @@ export default function Page() {
   }
 
   // ✅ 检查字段是否真正有内容（排除 id 字段）
-  const hasContent = (value: any): boolean => {
+  const hasContent = (value: unknown): boolean => {
     if (Array.isArray(value)) {
       return value.some((item) => {
         if (typeof item !== "object" || item === null) return false

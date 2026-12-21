@@ -74,7 +74,6 @@
 - **React 19** + **TypeScript** — 类型安全的组件开发
 - **Tailwind CSS 4** + **shadcn/ui** — 样式与组件库
 - **pptxgenjs** — PPTX 导出
-- **html-to-pptx** — HTML 转 PPTX
 - **Cloudflare Pages** — 部署托管
 
 ### AI 后端接口（独立服务）
@@ -103,27 +102,30 @@
 
 ## 🚀 本地运行
 
+使用 Node.js 22.13+（推荐 Node.js 24 LTS）与 npm 10+。本轮以 Node.js 24 和 npm 11.19.1 验证。按锁文件安装；生产构建需能读取 `next/font` 使用的 Google Fonts 构建资源。
+
 ```bash
-# 克隆项目
-git clone https://github.com/Zzx-LiU6/resume.git
-cd resume
-
-# 安装依赖
-npm install
-
-# 配置环境变量
-# 复制 .env.example 为 .env.local，填入你的 API 密钥
-cp .env.example .env.local
-
-# 启动开发服务器
+npm ci
 npm run dev
-
-# 构建生产版本
-npm run build
-
-# 启动生产服务器
-npm start
 ```
+
+开发页面默认位于 `http://localhost:3000`。在项目根目录运行检查与生产构建：
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm audit --omit=dev
+npm audit
+```
+
+生产构建包含 TypeScript 检查，并生成 `out/`。Cloudflare Pages 的静态发布目录为 `out/`。本地预览需要 Python 3：
+
+```bash
+npm start -- 3100
+```
+
+访问 `http://127.0.0.1:3100`。该命令只提供静态文件。后端本地启动及 Mock 联调见 [回归测试说明](tests/cvflow-r0/README.md)。
 
 ## 🔧 环境变量
 
@@ -139,5 +141,4 @@ npm start
 | `react` + `react-dom` | UI 渲染 |
 | `tailwindcss` + `shadcn/ui` | 样式与组件 |
 | `pptxgenjs` | PPTX 导出 |
-| `html-to-pptx` | HTML 转 PPTX |
-| `@vercel/analytics` | 访问统计 |
+| `zod` | 服务端路由的简历结构校验 |
