@@ -1,0 +1,18 @@
+{
+  "fixture": "resumes.cjs; use fixture('mix')",
+  "cases": [
+    {"id":"general", "jd":"", "scope":"current full-resume API", "runFrom":"R0-B Mock"},
+    {"id":"targeted", "jd":"Synthetic JD joined flow", "scope":"current full-resume API", "runFrom":"R0-B Mock"},
+    {"id":"single-work", "jd":"Synthetic JD. Highlight task descriptions already present.", "scope":"work", "runFrom":"R2B after allowlist approval"}
+  ],
+  "contractChecks": [
+    "Validate schema and reject unknown keys and type mismatches.",
+    "Compare stable IDs, untouched modules, settings and originally blank fields.",
+    "Treat added factual claims as candidates for manual review, even when the structure is valid."
+  ],
+  "manualReview": [
+    "Compare rewritten statements with source facts, dates, roles and quantities.",
+    "For targeted mode, check whether emphasis is relevant to the JD and supported by the source.",
+    "Review clarity, language consistency and preservation of meaning."
+  ]
+}

@@ -1,0 +1,528 @@
+{
+  "crud": {
+    "initially": [
+      "教育背景",
+      "工作经历",
+      "实习经历",
+      "项目经历",
+      "校园经历",
+      "荣誉奖项"
+    ],
+    "outcome": {
+      "教育背景": {
+        "before": 1,
+        "after": 2,
+        "retained": "KEEP 教育背景"
+      },
+      "工作经历": {
+        "before": 1,
+        "after": 2,
+        "retained": "KEEP 工作经历"
+      },
+      "实习经历": {
+        "before": 1,
+        "after": 2,
+        "retained": "KEEP 实习经历"
+      },
+      "项目经历": {
+        "before": 1,
+        "after": 2,
+        "retained": "KEEP 项目经历"
+      },
+      "校园经历": {
+        "before": 1,
+        "after": 2,
+        "retained": "KEEP 校园经历"
+      },
+      "专业技能": {
+        "before": 0,
+        "after": 1,
+        "retained": "KEEP 专业技能"
+      },
+      "荣誉奖项": {
+        "before": 2,
+        "after": 3,
+        "retained": "KEEP 荣誉奖项"
+      }
+    },
+    "ids": [
+      [
+        "education",
+        true
+      ],
+      [
+        "work",
+        true
+      ],
+      [
+        "internship",
+        true
+      ],
+      [
+        "project",
+        true
+      ],
+      [
+        "campus",
+        true
+      ],
+      [
+        "awards",
+        true
+      ],
+      [
+        "skills",
+        true
+      ]
+    ],
+    "birthVisible": false,
+    "whitespace": "normal",
+    "markupLiteral": true,
+    "evaluation": true
+  },
+  "draft-settings": {
+    "before": [
+      "Education",
+      "Self Introduction",
+      "Internship Experience",
+      "Project Experience",
+      "Campus Experience",
+      "Professional Skills",
+      "Honors & Awards",
+      "Self Evaluation"
+    ],
+    "saved": [
+      "personal",
+      "intro",
+      "education",
+      "work",
+      "internship",
+      "project",
+      "campus",
+      "skills",
+      "awards",
+      "evaluation"
+    ],
+    "loadOverwrite": "合成 Alice",
+    "reloaded": {
+      "name": "",
+      "titles": [
+        "教育背景",
+        "工作经历",
+        "实习经历",
+        "项目经历",
+        "校园经历",
+        "荣誉奖项"
+      ],
+      "split": "true",
+      "classic": "true",
+      "scale": "1"
+    },
+    "restored": {
+      "name": "合成 Alice",
+      "titles": [
+        "自我介绍",
+        "教育背景",
+        "工作经历",
+        "实习经历",
+        "项目经历",
+        "校园经历",
+        "专业技能",
+        "荣誉奖项",
+        "自我评价"
+      ],
+      "workVisible": true
+    },
+    "cleared": {
+      "stored": null,
+      "name": "合成 Alice"
+    },
+    "dialogs": [
+      "已加载上次草稿内容",
+      "Draft saved locally",
+      "Draft loaded successfully",
+      "已加载上次草稿内容",
+      "本地草稿已清除（页面内容不会清空）"
+    ]
+  },
+  "drag-cancel": {
+    "before": [
+      "自我介绍",
+      "教育背景",
+      "工作经历",
+      "实习经历",
+      "项目经历",
+      "校园经历",
+      "专业技能",
+      "荣誉奖项",
+      "自我评价"
+    ],
+    "after": [
+      "教育背景",
+      "工作经历",
+      "自我介绍",
+      "实习经历",
+      "项目经历",
+      "校园经历",
+      "专业技能",
+      "荣誉奖项",
+      "自我评价"
+    ]
+  },
+  "draft-malformed": {
+    "bad": {
+      "running": 1,
+      "dialogs": []
+    },
+    "partial": {
+      "running": 0,
+      "errors": [
+        "Cannot read properties of undefined (reading 'fullName')"
+      ],
+      "dialogs": [
+        "已加载上次草稿内容"
+      ]
+    }
+  },
+  "storage": {
+    "preserved": "合成 Alice",
+    "live": "Latest edit under quota",
+    "dialogs": [
+      "已加载上次草稿内容",
+      "保存失败，浏览器存储空间不足",
+      "已加载上次草稿内容"
+    ],
+    "errors": [
+      "synthetic unavailable"
+    ],
+    "recovered": "合成 Alice"
+  },
+  "ai-overwrite": {
+    "sent": [
+      "intro",
+      "work",
+      "internship",
+      "project",
+      "education",
+      "skills",
+      "evaluation"
+    ],
+    "hiddenSent": "合成 Company",
+    "personalSent": false,
+    "jd": "Synthetic JD qa only",
+    "afterAI": {
+      "intro": "AI older snapshot",
+      "name": "Unrelated new name",
+      "whileHidden": [
+        "教育背景",
+        "自我介绍",
+        "实习经历",
+        "项目经历",
+        "校园经历",
+        "专业技能",
+        "荣誉奖项",
+        "自我评价"
+      ],
+      "theme": "true",
+      "layout": "true",
+      "scale": "1.2"
+    },
+    "shown": true,
+    "restore": {
+      "intro": "Before AI marker",
+      "name": "合成 Alice"
+    },
+    "inFlightDisabled": 1,
+    "loggedPayload": 3,
+    "dialogs": [
+      "已加载上次草稿内容"
+    ]
+  },
+  "ai-fail-retry": {
+    "returned": [
+      {
+        "id": "offline",
+        "value": "合成 Intro & <tag> “—”",
+        "success": 0,
+        "lastDialog": "Failed to fetch"
+      },
+      {
+        "id": "429",
+        "value": "Manual edit after network failure",
+        "success": 0,
+        "lastDialog": "Synthetic rate limit"
+      },
+      {
+        "id": "401",
+        "value": "Manual edit after network failure",
+        "success": 0,
+        "lastDialog": "Synthetic auth denial"
+      },
+      {
+        "id": "503",
+        "value": "Manual edit after network failure",
+        "success": 0,
+        "lastDialog": "Synthetic upstream unavailable"
+      },
+      {
+        "id": "non-json",
+        "value": "Manual edit after network failure",
+        "success": 0,
+        "lastDialog": "Unexpected token 'o', \"not-json\" is not valid JSON"
+      },
+      {
+        "id": "empty",
+        "value": "Manual edit after network failure",
+        "success": 0,
+        "lastDialog": "AI 未返回润色内容"
+      },
+      {
+        "id": "result-only",
+        "value": "Manual edit after network failure",
+        "success": 0,
+        "lastDialog": "AI 未返回润色内容"
+      },
+      {
+        "id": "plain",
+        "value": "Unstructured result",
+        "success": 1,
+        "lastDialog": "AI 未返回润色内容"
+      },
+      {
+        "id": "valid",
+        "value": "Successful retry",
+        "success": 1,
+        "lastDialog": "AI 未返回润色内容"
+      }
+    ],
+    "dialogs": [
+      "已加载上次草稿内容",
+      "Failed to fetch",
+      "Synthetic rate limit",
+      "Synthetic auth denial",
+      "Synthetic upstream unavailable",
+      "Unexpected token 'o', \"not-json\" is not valid JSON",
+      "AI 未返回润色内容",
+      "AI 未返回润色内容"
+    ],
+    "hit": 9
+  },
+  "ai-invalid-types": {
+    "running": 0,
+    "errors": [
+      "Cannot read properties of undefined (reading 'map')"
+    ]
+  },
+  "responsive-keyboard": [
+    {
+      "width": 1440,
+      "sizes": {
+        "body": 1440,
+        "window": 1440,
+        "previewViewport": 928,
+        "previewScroll": 928,
+        "paper": 794
+      },
+      "unnamedIconButtons": 0,
+      "keyboardReordered": false,
+      "collapsedFocus": {
+        "tag": "TEXTAREA",
+        "placeholder": "写下你的自我介绍..."
+      }
+    },
+    {
+      "width": 768,
+      "sizes": {
+        "body": 768,
+        "window": 768,
+        "previewViewport": 720,
+        "previewScroll": 794,
+        "paper": 794
+      },
+      "unnamedIconButtons": 0,
+      "keyboardReordered": false,
+      "collapsedFocus": {
+        "tag": "TEXTAREA",
+        "placeholder": "写下你的自我介绍..."
+      }
+    },
+    {
+      "width": 390,
+      "sizes": {
+        "body": 390,
+        "window": 390,
+        "previewViewport": 358,
+        "previewScroll": 794,
+        "paper": 794
+      },
+      "unnamedIconButtons": 3,
+      "keyboardReordered": false,
+      "collapsedFocus": {
+        "tag": "TEXTAREA",
+        "placeholder": "写下你的自我介绍..."
+      }
+    }
+  ],
+  "01-zh": {
+    "filename": "我的简历.pptx",
+    "titles": [
+      "自我介绍",
+      "教育背景",
+      "工作经历",
+      "专业技能"
+    ],
+    "photo": 0
+  },
+  "02-en": {
+    "filename": "我的简历.pptx",
+    "titles": [
+      "Self Introduction",
+      "Education",
+      "Work Experience",
+      "Professional Skills"
+    ],
+    "photo": 0
+  },
+  "03-mixed": {
+    "filename": "我的简历.pptx",
+    "titles": [
+      "Self Introduction",
+      "Education",
+      "Work Experience",
+      "Internship Experience",
+      "Project Experience",
+      "Campus Experience",
+      "Professional Skills",
+      "Honors & Awards",
+      "Self Evaluation"
+    ],
+    "photo": 0
+  },
+  "04-long": {
+    "filename": "我的简历.pptx",
+    "titles": [
+      "自我介绍",
+      "教育背景",
+      "工作经历",
+      "实习经历",
+      "项目经历",
+      "校园经历",
+      "专业技能",
+      "荣誉奖项",
+      "自我评价"
+    ],
+    "photo": 0
+  },
+  "05-reordered": {
+    "filename": "我的简历.pptx",
+    "titles": [
+      "Education",
+      "Work Experience",
+      "Self Introduction",
+      "Internship Experience",
+      "Project Experience",
+      "Campus Experience",
+      "Professional Skills",
+      "Honors & Awards",
+      "Self Evaluation"
+    ],
+    "photo": 0
+  },
+  "06-hidden": {
+    "filename": "我的简历.pptx",
+    "titles": [
+      "自我介绍",
+      "教育背景",
+      "项目经历",
+      "校园经历",
+      "专业技能",
+      "自我评价"
+    ],
+    "photo": 0
+  },
+  "07-photo": {
+    "filename": "我的简历.pptx",
+    "titles": [
+      "自我介绍",
+      "教育背景",
+      "工作经历",
+      "实习经历",
+      "项目经历",
+      "校园经历",
+      "专业技能",
+      "荣誉奖项",
+      "自我评价"
+    ],
+    "photo": 1,
+    "photoHidden": 0
+  },
+  "08-dark": {
+    "filename": "我的简历.pptx",
+    "titles": [
+      "自我介绍",
+      "教育背景",
+      "工作经历",
+      "实习经历",
+      "项目经历",
+      "校园经历",
+      "专业技能",
+      "荣誉奖项",
+      "自我评价"
+    ],
+    "photo": 0
+  },
+  "export-repeat": {
+    "size": [
+      83727,
+      83727
+    ],
+    "dialogs": [
+      "已加载上次草稿内容"
+    ],
+    "buttonRestored": true
+  },
+  "photo-validation": {
+    "invalidDecode": false,
+    "photoAfterRemove": 0,
+    "dialogs": []
+  },
+  "ai-wait": {
+    "hit": 1,
+    "stillDisabled": 1,
+    "status": "📡 正在发送 7 个字段...",
+    "dialogs": [
+      "已加载上次草稿内容"
+    ]
+  },
+  "export-load-failure": {
+    "blocked": [
+      "/_next/static/chunks/0wbpm4qsh3cue.js",
+      "/_next/static/chunks/15cr1hui.3zbd.js",
+      "/_next/static/chunks/17yg9umtkz1ts.js"
+    ],
+    "dialogs": [
+      "已加载上次草稿内容"
+    ],
+    "errors": [
+      "Failed to load chunk /_next/static/chunks/0wbpm4qsh3cue.js from module 45598"
+    ],
+    "buttonEnabled": true
+  },
+  "joined-local": {
+    "status": 200,
+    "updated": true,
+    "jd": "Synthetic JD joined flow",
+    "postedKeys": [
+      "intro",
+      "work",
+      "internship",
+      "project",
+      "education",
+      "skills",
+      "evaluation"
+    ],
+    "dialogs": [
+      "已加载上次草稿内容"
+    ]
+  }
+}

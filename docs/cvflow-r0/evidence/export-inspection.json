@@ -1,0 +1,875 @@
+{
+  "01-zh.pdf": {
+    "pages": 1,
+    "page_data": [
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 196,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "合成姓名",
+          "合成简介",
+          "SkillDetailMarker",
+          "自我介绍",
+          "至今",
+          "example.test"
+        ],
+        "max_span_right_pt": 539.34,
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "工作经历",
+          "专业技能"
+        ]
+      }
+    ]
+  },
+  "02-en.pdf": {
+    "pages": 1,
+    "page_data": [
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 348,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "Synthetic Name",
+          "Synthetic Intro",
+          "SkillDetailMarker",
+          "Feb",
+          "Present",
+          "example.test"
+        ],
+        "max_span_right_pt": 539.34,
+        "headings": [
+          "SELF INTRODUCTION",
+          "EDUCATION",
+          "WORK EXPERIENCE",
+          "PROFESSIONAL SKILLS"
+        ]
+      }
+    ]
+  },
+  "03-mixed.pdf": {
+    "pages": 1,
+    "page_data": [
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 694,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "合成 Alice",
+          "合成 Intro & <tag>",
+          "SkillDetailMarker",
+          "Feb",
+          "Present",
+          "Outcomes Marker",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "max_span_right_pt": 539.34,
+        "headings": [
+          "SELF INTRODUCTION",
+          "EDUCATION",
+          "WORK EXPERIENCE",
+          "INTERNSHIP EXPERIENCE",
+          "PROJECT EXPERIENCE",
+          "CAMPUS EXPERIENCE",
+          "PROFESSIONAL SKILLS",
+          "HONORS & AWARDS",
+          "SELF EVALUATION"
+        ]
+      }
+    ]
+  },
+  "04-long.pdf": {
+    "pages": 12,
+    "page_data": [
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 0,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [],
+        "max_span_right_pt": 0,
+        "headings": []
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 2564,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "LINE001",
+          "自我介绍",
+          "example.test"
+        ],
+        "max_span_right_pt": 549.75,
+        "headings": [
+          "自我介绍"
+        ]
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1564,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "LINE048"
+        ],
+        "max_span_right_pt": 549.82,
+        "headings": [
+          "教育背景"
+        ]
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1738,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [
+          "ENTRY001",
+          "ENTRY002",
+          "ENTRY003",
+          "ENTRY004",
+          "ENTRY005",
+          "ENTRY006"
+        ],
+        "markers": [
+          "ENTRY001",
+          "至今"
+        ],
+        "max_span_right_pt": 549.82,
+        "headings": [
+          "工作经历"
+        ]
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1733,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [
+          "ENTRY007",
+          "ENTRY008",
+          "ENTRY009",
+          "ENTRY010",
+          "ENTRY011",
+          "ENTRY012"
+        ],
+        "markers": [
+          "至今"
+        ],
+        "max_span_right_pt": 549.82,
+        "headings": []
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1733,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [
+          "ENTRY013",
+          "ENTRY014",
+          "ENTRY015",
+          "ENTRY016",
+          "ENTRY017",
+          "ENTRY018"
+        ],
+        "markers": [
+          "至今"
+        ],
+        "max_span_right_pt": 549.82,
+        "headings": []
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1733,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [
+          "ENTRY019",
+          "ENTRY020",
+          "ENTRY021",
+          "ENTRY022",
+          "ENTRY023",
+          "ENTRY024"
+        ],
+        "markers": [
+          "至今"
+        ],
+        "max_span_right_pt": 549.82,
+        "headings": []
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1733,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [
+          "ENTRY025",
+          "ENTRY026",
+          "ENTRY027",
+          "ENTRY028",
+          "ENTRY029",
+          "ENTRY030"
+        ],
+        "markers": [
+          "至今"
+        ],
+        "max_span_right_pt": 549.82,
+        "headings": []
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1733,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [
+          "ENTRY031",
+          "ENTRY032",
+          "ENTRY033",
+          "ENTRY034",
+          "ENTRY035",
+          "ENTRY036"
+        ],
+        "markers": [
+          "至今"
+        ],
+        "max_span_right_pt": 549.82,
+        "headings": []
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1733,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [
+          "ENTRY037",
+          "ENTRY038",
+          "ENTRY039",
+          "ENTRY040",
+          "ENTRY041",
+          "ENTRY042"
+        ],
+        "markers": [
+          "至今"
+        ],
+        "max_span_right_pt": 549.82,
+        "headings": []
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1172,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [
+          "ENTRY043",
+          "ENTRY044",
+          "ENTRY045"
+        ],
+        "markers": [
+          "SkillDetailMarker",
+          "ENTRY045",
+          "至今",
+          "Outcomes Marker",
+          "Bullet & <angle>"
+        ],
+        "max_span_right_pt": 549.82,
+        "headings": [
+          "实习经历",
+          "项目经历",
+          "校园经历",
+          "专业技能",
+          "荣誉奖项"
+        ]
+      },
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 22,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "LastSectionMarker"
+        ],
+        "max_span_right_pt": 318.88,
+        "headings": [
+          "自我评价"
+        ]
+      }
+    ]
+  },
+  "05-reordered.pdf": {
+    "pages": 1,
+    "page_data": [
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 706,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "合成 Alice",
+          "合成 Intro & <tag>",
+          "SkillDetailMarker",
+          "Feb",
+          "Present",
+          "Outcomes Marker",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "max_span_right_pt": 549.82,
+        "headings": [
+          "EDUCATION",
+          "WORK EXPERIENCE",
+          "SELF INTRODUCTION",
+          "INTERNSHIP EXPERIENCE",
+          "PROJECT EXPERIENCE",
+          "CAMPUS EXPERIENCE",
+          "PROFESSIONAL SKILLS",
+          "HONORS & AWARDS",
+          "SELF EVALUATION"
+        ]
+      }
+    ]
+  },
+  "06-hidden.pdf": {
+    "pages": 1,
+    "page_data": [
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 327,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "合成 Alice",
+          "合成 Intro & <tag>",
+          "DescriptionOnlyMarker",
+          "ProjectOnlyMarker",
+          "自我介绍",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "max_span_right_pt": 539.34,
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "项目经历",
+          "校园经历",
+          "专业技能",
+          "自我评价"
+        ]
+      }
+    ]
+  },
+  "07-photo-hidden.pdf": {
+    "pages": 1,
+    "page_data": [
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1172,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "合成 Intro & <tag>",
+          "SkillDetailMarker",
+          "LINKEND",
+          "999",
+          "自我介绍",
+          "至今",
+          "Outcomes Marker",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "max_span_right_pt": 586.77,
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "工作经历",
+          "实习经历",
+          "项目经历",
+          "校园经历",
+          "专业技能",
+          "荣誉奖项",
+          "自我评价"
+        ]
+      }
+    ]
+  },
+  "07-photo.pdf": {
+    "pages": 1,
+    "page_data": [
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 1172,
+        "images": 1,
+        "image_bounds": [
+          [
+            136.25,
+            53.140628814697266,
+            179.25,
+            108.35938262939453
+          ]
+        ],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "合成 Intro & <tag>",
+          "SkillDetailMarker",
+          "LINKEND",
+          "999",
+          "自我介绍",
+          "至今",
+          "Outcomes Marker",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "max_span_right_pt": 586.77,
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "工作经历",
+          "实习经历",
+          "项目经历",
+          "校园经历",
+          "专业技能",
+          "荣誉奖项",
+          "自我评价"
+        ]
+      }
+    ]
+  },
+  "08-dark.pdf": {
+    "pages": 1,
+    "page_data": [
+      {
+        "size_pt": [
+          594.96,
+          841.92
+        ],
+        "chars": 563,
+        "images": 0,
+        "image_bounds": [],
+        "near_white_spans": [],
+        "entries": [],
+        "markers": [
+          "合成 Alice",
+          "合成 Intro & <tag>",
+          "SkillDetailMarker",
+          "自我介绍",
+          "至今",
+          "Outcomes Marker",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "max_span_right_pt": 539.34,
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "工作经历",
+          "实习经历",
+          "项目经历",
+          "校园经历",
+          "专业技能",
+          "荣誉奖项",
+          "自我评价"
+        ]
+      }
+    ]
+  },
+  "01-zh.pptx": {
+    "slides": 1,
+    "width_mm": 533.4,
+    "height_mm": 754.38,
+    "damaged_member": null,
+    "media": [],
+    "pages": [
+      {
+        "editable_boxes": 18,
+        "images": 0,
+        "off_slide_boxes": 0,
+        "non_integer_positions": 0,
+        "off_slide_first": [],
+        "off_slide_last": [],
+        "markers": [
+          "合成姓名",
+          "合成简介",
+          "自我介绍",
+          "至今",
+          "example.test"
+        ],
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "工作经历",
+          "专业技能"
+        ],
+        "entry_count": 0,
+        "text": "合成姓名\n测试岗位\n📞 +1 202 555 0107  ·  ✉️ synthetic@example.test  ·  📍 合成城市  ·  女\n自我介绍\n合成简介\n教育背景\n合成院校 · 数学 · 学士\n2023.02 - 2024.06\nGPA：3.14\n主修课程：合成课程\n工作经历\n合成公司\n测试工程师\n2023.02 - 至今\n• 第一项任务\n• 第二项任务\n专业技能\n合成技能"
+      }
+    ]
+  },
+  "02-en.pptx": {
+    "slides": 1,
+    "width_mm": 533.4,
+    "height_mm": 754.38,
+    "damaged_member": null,
+    "media": [],
+    "pages": [
+      {
+        "editable_boxes": 18,
+        "images": 0,
+        "off_slide_boxes": 0,
+        "non_integer_positions": 0,
+        "off_slide_first": [],
+        "off_slide_last": [],
+        "markers": [
+          "Synthetic Name",
+          "Synthetic Intro",
+          "自我介绍",
+          "至今",
+          "example.test"
+        ],
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "工作经历",
+          "专业技能"
+        ],
+        "entry_count": 0,
+        "text": "Synthetic Name\nTest role\n📞 +1 202 555 0107  ·  ✉️ synthetic@example.test  ·  📍 Test City  ·  X\n自我介绍\nSynthetic Intro\n教育背景\nSynthetic School · Math · BS\n2023.02 - 2024.06\nGPA：3.14\n主修课程：Course Alpha\n工作经历\nSynthetic Company\nTest Engineer\n2023.02 - 至今\n• First task\n• Second task\n专业技能\nSynthetic Skill"
+      }
+    ]
+  },
+  "03-mixed.pptx": {
+    "slides": 1,
+    "width_mm": 533.4,
+    "height_mm": 754.38,
+    "damaged_member": null,
+    "media": [],
+    "pages": [
+      {
+        "editable_boxes": 41,
+        "images": 0,
+        "off_slide_boxes": 0,
+        "non_integer_positions": 0,
+        "off_slide_first": [],
+        "off_slide_last": [],
+        "markers": [
+          "合成 Alice",
+          "合成 Intro & <tag>",
+          "自我介绍",
+          "至今",
+          "Outcomes Marker",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "工作经历",
+          "实习经历",
+          "项目经历",
+          "校园经历",
+          "专业技能",
+          "荣誉奖项",
+          "自我评价"
+        ],
+        "entry_count": 0,
+        "text": "合成 Alice\nTest role\n📞 +1 202 555 0107  ·  ✉️ synthetic@example.test  ·  📍 Test City  ·  X\n自我介绍\n合成 Intro & <tag> “—”\n教育背景\n合成 School · Math · BS\n2023.02 - 2024.06\nGPA：3.14\n主修课程：Course Alpha\n工作经历\n合成 Company\nRole甲\n2023.02 - 至今\n• Bullet & <angle> 甲\n• Second line\n实习经历\n合成 Intern\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n项目经历\n合成 Project\nTest Role\n2023.02 - 2024.06\nProject description\n技术栈：Outcomes Marker\n校园经历\n合成 Club\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n专业技能\n合成 Skill\n荣誉奖项\n合成 Award · Test Issuer\n2024-06\n自我评价\n合成 Evaluation"
+      }
+    ]
+  },
+  "04-long.pptx": {
+    "slides": 1,
+    "width_mm": 533.4,
+    "height_mm": 754.38,
+    "damaged_member": null,
+    "media": [],
+    "pages": [
+      {
+        "editable_boxes": 311,
+        "images": 0,
+        "off_slide_boxes": 142,
+        "non_integer_positions": 130,
+        "off_slide_first": [
+          "LINE033 长文本 Synthetic paragraph marker. The final statement should remain v",
+          "LINE034 长文本 Synthetic paragraph marker. The final statement should remain v",
+          "LINE035 长文本 Synthetic paragraph marker. The final statement should remain v",
+          "LINE036 长文本 Synthetic paragraph marker. The final statement should remain v",
+          "LINE037 长文本 Synthetic paragraph marker. The final statement should remain v"
+        ],
+        "off_slide_last": [
+          "ENTRY024 合成组织",
+          "Role甲",
+          "2023.02 - 至今",
+          "• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text",
+          "• A second text line. A second text line. A second text line. A second text"
+        ],
+        "markers": [
+          "合成 Alice",
+          "LastSectionMarker",
+          "ENTRY001",
+          "ENTRY045",
+          "LINE001",
+          "LINE048",
+          "自我介绍",
+          "至今",
+          "Outcomes Marker",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "工作经历",
+          "实习经历",
+          "项目经历",
+          "校园经历",
+          "专业技能",
+          "荣誉奖项",
+          "自我评价"
+        ],
+        "entry_count": 45,
+        "text": "合成 Alice\nTest role\n📞 +1 202 555 0107\n✉️ synthetic@example.test\n📍 Test City\nX\n自我介绍\nLINE001 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE002 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE003 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE004 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE005 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE006 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE007 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE008 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE009 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE010 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE011 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE012 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE013 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE014 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE015 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE016 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE017 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE018 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE019 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE020 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE021 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE022 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE023 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE024 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE025 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE026 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE027 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE028 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE029 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE030 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE031 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE032 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE033 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE034 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE035 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE036 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE037 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE038 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE039 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE040 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE041 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE042 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE043 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE044 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE045 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE046 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE047 长文本 Synthetic paragraph marker. The final statement should remain visible.\nLINE048 长文本 Synthetic paragraph marker. The final statement should remain visible.\n教育背景\n合成 School · Math · BS\n2023.02 - 2024.06\nGPA：3.14\n主修课程：Course Alpha\n工作经历\nENTRY001 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY002 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY003 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY004 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY005 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY006 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY007 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY008 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY009 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY010 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY011 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY012 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY013 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY014 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY015 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY016 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY017 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY018 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY019 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY020 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY021 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY022 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY023 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY024 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY025 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY026 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY027 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY028 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY029 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY030 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY031 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY032 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY033 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY034 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY035 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY036 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY037 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY038 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY039 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY040 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY041 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY042 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY043 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY044 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\nENTRY045 合成组织\nRole甲\n2023.02 - 至今\n• Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>. Mixed 简历 text & angles <abc>.\n• A second text line. A second text line. A second text line. A second text line. A second text line.\n实习经历\n合成 Intern\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n项目经历\n合成 Project\nTest Role\n2023.02 - 2024.06\nProject description\n技术栈：Outcomes Marker\n校园经历\n合成 Club\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n专业技能\n合成 Skill\n荣誉奖项\n合成 Award · Test Issuer\n2024-06\n自我评价\nLastSectionMarker"
+      }
+    ]
+  },
+  "05-reordered.pptx": {
+    "slides": 1,
+    "width_mm": 533.4,
+    "height_mm": 754.38,
+    "damaged_member": null,
+    "media": [],
+    "pages": [
+      {
+        "editable_boxes": 44,
+        "images": 0,
+        "off_slide_boxes": 0,
+        "non_integer_positions": 0,
+        "off_slide_first": [],
+        "off_slide_last": [],
+        "markers": [
+          "合成 Alice",
+          "合成 Intro & <tag>",
+          "自我介绍",
+          "至今",
+          "Outcomes Marker",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "headings": [
+          "教育背景",
+          "工作经历",
+          "自我介绍",
+          "实习经历",
+          "项目经历",
+          "校园经历",
+          "专业技能",
+          "荣誉奖项",
+          "自我评价"
+        ],
+        "entry_count": 0,
+        "text": "合成 Alice ReorderEdit\nTest role\n📞 +1 202 555 0107\n✉️ synthetic@example.test\n📍 Test City\nX\n教育背景\n合成 School · Math · BS\n2023.02 - 2024.06\nGPA：3.14\n主修课程：Course Alpha\n工作经历\n合成 Company\nRole甲\n2023.02 - 至今\n• Bullet & <angle> 甲\n• Second line\n自我介绍\n合成 Intro & <tag> “—”\n实习经历\n合成 Intern\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n项目经历\n合成 Project\nTest Role\n2023.02 - 2024.06\nProject description\n技术栈：Outcomes Marker\n校园经历\n合成 Club\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n专业技能\n合成 Skill\n荣誉奖项\n合成 Award · Test Issuer\n2024-06\n自我评价\n合成 Evaluation"
+      }
+    ]
+  },
+  "06-hidden.pptx": {
+    "slides": 1,
+    "width_mm": 533.4,
+    "height_mm": 754.38,
+    "damaged_member": null,
+    "media": [],
+    "pages": [
+      {
+        "editable_boxes": 18,
+        "images": 0,
+        "off_slide_boxes": 0,
+        "non_integer_positions": 0,
+        "off_slide_first": [],
+        "off_slide_last": [],
+        "markers": [
+          "合成 Alice",
+          "合成 Intro & <tag>",
+          "自我介绍",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "校园经历",
+          "自我评价"
+        ],
+        "entry_count": 0,
+        "text": "合成 Alice\nTest role\n📞 +1 202 555 0107  ·  ✉️ synthetic@example.test  ·  📍 Test City  ·  X\n自我介绍\n合成 Intro & <tag> “—”\n教育背景\n合成 School · Math · BS\n2023.02 - 2024.06\nGPA：3.14\n主修课程：Course Alpha\n校园经历\n合成 Club\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n自我评价\n合成 Evaluation"
+      }
+    ]
+  },
+  "07-photo.pptx": {
+    "slides": 1,
+    "width_mm": 533.4,
+    "height_mm": 754.38,
+    "damaged_member": null,
+    "media": [],
+    "pages": [
+      {
+        "editable_boxes": 44,
+        "images": 0,
+        "off_slide_boxes": 0,
+        "non_integer_positions": 0,
+        "off_slide_first": [],
+        "off_slide_last": [],
+        "markers": [
+          "合成 Intro & <tag>",
+          "LINKEND",
+          "ENDNAME",
+          "999",
+          "自我介绍",
+          "至今",
+          "Outcomes Marker",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "工作经历",
+          "实习经历",
+          "项目经历",
+          "校园经历",
+          "专业技能",
+          "荣誉奖项",
+          "自我评价"
+        ],
+        "entry_count": 0,
+        "text": "NAMELongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameENDNAME\nhttps://example.test/long-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segmentlong-link-segment/LINKEND\n📞 +12025550107202555010720255501072025550107202555010720255501072025550107202555010720255501072025550107999\n✉️ MAILLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegmentLongEmailSegment@example.test\n📍 Test City\nX\n自我介绍\n合成 Intro & <tag> “—”\n教育背景\n合成 School · Math · BS\n2023.02 - 2024.06\nGPA：3.14\n主修课程：Course Alpha\n工作经历\n合成 Company\nRole甲\n2023.02 - 至今\n• Bullet & <angle> 甲\n• Second line\n实习经历\n合成 Intern\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n项目经历\n合成 Project\nTest Role\n2023.02 - 2024.06\nProject description\n技术栈：Outcomes Marker\n校园经历\n合成 Club\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n专业技能\n合成 Skill\n荣誉奖项\n合成 Award · Test Issuer\n2024-06\n自我评价\n合成 Evaluation"
+      }
+    ]
+  },
+  "08-dark.pptx": {
+    "slides": 1,
+    "width_mm": 533.4,
+    "height_mm": 754.38,
+    "damaged_member": null,
+    "media": [],
+    "pages": [
+      {
+        "editable_boxes": 41,
+        "images": 0,
+        "off_slide_boxes": 0,
+        "non_integer_positions": 0,
+        "off_slide_first": [],
+        "off_slide_last": [],
+        "markers": [
+          "合成 Alice",
+          "合成 Intro & <tag>",
+          "自我介绍",
+          "至今",
+          "Outcomes Marker",
+          "example.test",
+          "Bullet & <angle>"
+        ],
+        "headings": [
+          "自我介绍",
+          "教育背景",
+          "工作经历",
+          "实习经历",
+          "项目经历",
+          "校园经历",
+          "专业技能",
+          "荣誉奖项",
+          "自我评价"
+        ],
+        "entry_count": 0,
+        "text": "合成 Alice\nTest role\n📞 +1 202 555 0107  ·  ✉️ synthetic@example.test  ·  📍 Test City  ·  X\n自我介绍\n合成 Intro & <tag> “—”\n教育背景\n合成 School · Math · BS\n2023.02 - 2024.06\nGPA：3.14\n主修课程：Course Alpha\n工作经历\n合成 Company\nRole甲\n2023.02 - 至今\n• Bullet & <angle> 甲\n• Second line\n实习经历\n合成 Intern\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n项目经历\n合成 Project\nTest Role\n2023.02 - 2024.06\nProject description\n技术栈：Outcomes Marker\n校园经历\n合成 Club\nRole甲\n2023.02 - 2024.06\n• Bullet & <angle> 甲\n• Second line\n专业技能\n合成 Skill\n荣誉奖项\n合成 Award · Test Issuer\n2024-06\n自我评价\n合成 Evaluation"
+      }
+    ]
+  }
+}
