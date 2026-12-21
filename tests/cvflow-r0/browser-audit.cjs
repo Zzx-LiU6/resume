@@ -4,8 +4,7 @@ const fs = require('node:fs');
 const origin = localOrigin(process.argv[2] || process.env.CV_AUDIT_FRONTEND || 'http://127.0.0.1:3100');
 const jointOrigin = process.env.CV_AUDIT_JOINED_ORIGIN && localOrigin(process.env.CV_AUDIT_JOINED_ORIGIN);
 const failures = [];
-const key = 'resume_editor_draft';
-const labels = ['intro','education','work','internship','project','campus','skills','awards','evaluation'];
+const { key, stored } = require('./fixtures/draft-v1.cjs');
 const { fixture, tr, evaluation } = require('./fixtures/resumes.cjs');
 const selected = new Set((process.env.CV_AUDIT_CASES || '').split(',').filter(Boolean));
 const results = {};
@@ -19,8 +18,11 @@ const editIntro=p=>p.locator('textarea').filter({hasText:''}).and(p.locator('tex
 async function click(p,name){await b(p,name).click();}
 const active=(p,name)=>b(p,name).getAttribute('aria-pressed');
 async function tick(p){await p.waitForTimeout(360);}
-async function requestReady(p){await preview(p).waitFor();}
-async function setup(ctx,width=1440,height=1000,touch=false){
+async function requestReady(p){
+ await p.locator('[data-draft-status]:not([data-draft-status="loading"])').waitFor();
+ await preview(p).waitFor();
+}
+async function setup(ctx,width=1440,height=1000){
  const p=await ctx.newPage({viewport:{width,height}});
  await p.setViewportSize({width,height});
  const dialogs=[],errors=[],logs=[],egress=[];
@@ -38,7 +40,7 @@ async function setup(ctx,width=1440,height=1000,touch=false){
  await requestReady(p);
  return {p,dialogs,errors,logs,egress};
 }
-async function setDraft(p,d){await p.evaluate(([k,v])=>localStorage.setItem(k,v),[key,JSON.stringify(d)]);await click(p,'加载草稿');await tick(p);}
+async function setDraft(p,d){await p.evaluate(([k,v])=>localStorage.setItem(k,v),[key,JSON.stringify(stored(d))]);await click(p,'加载草稿');await tick(p);}
 async function toggle(p,label,show=false){
  const row=p.locator('li[draggable=true]').filter({hasText:label});
  await row.getByRole('button',{name:show?'显示该模块':'隐藏该模块'}).click();
@@ -47,8 +49,15 @@ async function reorder(p,from,to){
  const row=p.locator('li[draggable=true]');
  const src=row.filter({hasText:from});
  const dst=row.filter({hasText:to});
+ const before=await row.allTextContents();
+ // Keep both rows away from the editor's scroll edges during the native drag.
+ await src.evaluate((element) => element.scrollIntoView({block:'center'}));
  await src.dragTo(dst);
+ if (JSON.stringify(await row.allTextContents()) === JSON.stringify(before)) {
+  await src.dragTo(dst);
+ }
  await tick(p);
+ assert.notDeepEqual(await row.allTextContents(),before,'Module order did not change after native drag');
 }
 async function setFont(p,num){const r=p.locator('input[type=range]');await r.focus();await r.press('Home');for(let i=0;i<Math.round((num-.8)/.05);i++) await r.press('ArrowRight');}
 async function doCase(name,fn){encountered.add(name);if(selected.size&&!selected.has(name))return;try{results[name]=await fn();}catch(e){failures.push(name);results[name]={error:String(e),stack:e.stack.split('\n').slice(0,5)};} finally{fs.writeFileSync(out+'/browser-results.json',JSON.stringify(results,null,2)); console.log(name,JSON.stringify(results[name]).slice(0,500));}}
@@ -79,9 +88,15 @@ async function downloads(p,name){
    await accordion.click();
    const box=accordion.locator('..');
    const addBtn=box.getByRole('button',{name:add,exact:true});
-   const before=await box.getByLabel(label,{exact:true}).count();
-   await addBtn.click();await addBtn.click();
    const fields=box.getByLabel(label,{exact:true});
+   const before=await fields.count();
+   await tick(p); // The accordion animates while the editor's scroll viewport changes.
+   await addBtn.scrollIntoViewIfNeeded();
+   await addBtn.click();
+   await fields.nth(before).waitFor({state:'attached',timeout:5000});
+   await addBtn.scrollIntoViewIfNeeded();
+   await addBtn.click();
+   await fields.nth(before+1).waitFor({state:'attached',timeout:5000});
    assert.equal(await fields.count(),before+2);
    await fields.nth(before).fill('KEEP '+section);
    await fields.nth(before+1).fill('DELETE '+section);
@@ -99,8 +114,8 @@ async function downloads(p,name){
   await editIntro(p).fill('Mixed 甲 & <angle>\nNext line');
   const intro=preview(p).locator('.resume-section').filter({hasText:'Mixed'});
   await click(p,'自我评价');await p.locator('textarea[placeholder*="自我评价"]').fill('Eval 乙');
-  await click(p,'临时保存草稿');
-  const ids = await p.evaluate(k=>Object.entries(JSON.parse(localStorage.getItem(k))).filter(([,v])=>Array.isArray(v)).map(([k,v])=>[k,v.length===new Set(v.map(x=>x.id)).size]),key);
+  await click(p,'保存草稿');
+  const ids = await p.evaluate(k=>Object.entries(JSON.parse(localStorage.getItem(k)).state.data).filter(([,v])=>Array.isArray(v)).map(([k,v])=>[k,v.length===new Set(v.map(x=>x.id)).size]),key);
   assert.ok(ids.every(([,unique])=>unique));
   return {initially,outcome,ids,birthVisible:(await preview(p).textContent()).includes('1999'),whitespace:await intro.locator('p').evaluate(e=>getComputedStyle(e).whiteSpace),markupLiteral:(await intro.textContent()).includes('<angle>'),evaluation:(await preview(p).textContent()).includes('Eval 乙')};
  }));
@@ -120,11 +135,11 @@ async function downloads(p,name){
   await click(p,'Load Draft');
   const loadOverwrite=await p.getByLabel('Full Name').inputValue();
   await p.reload();await requestReady(p);
-  const reloaded={name:await p.getByLabel('姓名').inputValue(),titles:await titles(p),split:await active(p,'分栏'),classic:await active(p,'主题 经典黑'),scale:await p.locator('input[type=range]').inputValue()};
-  await click(p,'加载草稿');
-  const restored={name:await p.getByLabel('姓名').inputValue(),titles:await titles(p),workVisible:(await preview(p).textContent()).includes(tr.mix[3])};
-  await click(p,'清除本地草稿');
-  const cleared={stored:await p.evaluate(k=>localStorage.getItem(k),key),name:await p.getByLabel('姓名').inputValue()};
+  const reloaded={name:await p.getByLabel('Full Name').inputValue(),titles:await titles(p),stacked:await active(p,'单栏'),blue:await active(p,'主题 商务蓝'),scale:await p.locator('input[type=range]').inputValue()};
+  await click(p,'Load Draft');
+  const restored={name:await p.getByLabel('Full Name').inputValue(),titles:await titles(p),workVisible:(await preview(p).textContent()).includes(tr.mix[3])};
+  await click(p,'Clear Draft');
+  const cleared={stored:await p.evaluate(k=>localStorage.getItem(k),key),name:await p.getByLabel('Full Name').inputValue()};
   return {before,saved:Object.keys(saved),loadOverwrite,reloaded,restored,cleared,dialogs};
  }));
  await doCase('drag-cancel',isolated(async ctx=>{
@@ -153,8 +168,8 @@ async function downloads(p,name){
   await setDraft(p,original);
   await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('synthetic quota','QuotaExceededError');};});
   await p.getByLabel('姓名').fill('Latest edit under quota');
-  await click(p,'临时保存草稿');
-  const preserved=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).personal.fullName,key);
+  await click(p,'保存草稿');
+  const preserved=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).state.data.personal.fullName,key);
   const live=await p.getByLabel('姓名').inputValue();
   await p.evaluate(()=>{Storage.prototype.removeItem=()=>{throw new DOMException('synthetic unavailable','SecurityError');};Storage.prototype.getItem=()=>{throw new DOMException('synthetic unavailable','SecurityError');};});
   await click(p,'加载草稿');await click(p,'清除本地草稿');await tick(p);
@@ -280,9 +295,8 @@ async function downloads(p,name){
     await reorder(p,'自我介绍','工作经历');
     await p.getByLabel('Full Name',{exact:true}).fill('合成 Alice ReorderEdit');
     await click(p,'Save Draft');await p.reload();await requestReady(p);
-    await click(p,'加载草稿');await click(p,'EN');
     assert.equal(await p.getByLabel('Full Name',{exact:true}).inputValue(),'合成 Alice ReorderEdit');
-    await reorder(p,'自我介绍','工作经历');await click(p,'单栏');await click(p,'分栏');
+    await click(p,'单栏');await click(p,'分栏');
    }
    if(name==='06-hidden'){
     await toggle(p,'工作经历');
@@ -293,7 +307,7 @@ async function downloads(p,name){
     await card.getByRole('button',{name:'删除该条目'}).click();
    }
    if(name==='07-photo'){
-    await p.locator('input[type=file]').setInputFiles(require('node:path').join(__dirname, 'fixtures', 'synthetic-photo.png'));
+    await p.locator('input[accept="image/*"]').setInputFiles(require('node:path').join(__dirname, 'fixtures', 'synthetic-photo.png'));
     await preview(p).locator('img').waitFor();
     await preview(p).locator('img').evaluate(i=>i.decode());
     const test=await preview(p).evaluate(e=>{
@@ -330,7 +344,7 @@ async function downloads(p,name){
 
  await doCase('photo-validation',isolated(async ctx=>{
   const {p,dialogs}=await setup(ctx);
-  const input=p.locator('input[type=file]');
+  const input=p.locator('input[accept="image/*"]');
   await input.setInputFiles({name:'invalid-image.png',mimeType:'image/png',buffer:Buffer.from('synthetic invalid image bytes')});
   const photo=preview(p).locator('img');await photo.waitFor();
   let decoded=true;

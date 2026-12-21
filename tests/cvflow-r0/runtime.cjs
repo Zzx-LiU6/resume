@@ -15,6 +15,7 @@ const output = path.resolve(process.env.CV_AUDIT_OUTPUT || path.join(__dirname, 
 fs.mkdirSync(output, { recursive: true });
 
 module.exports = {
+  chromium,
   localOrigin,
   output,
   launch: () => chromium.launch(process.env.CV_AUDIT_CHROMIUM

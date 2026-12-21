@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useRef, useState, useEffect } from "react"
+import { useRef, useState } from "react"
 import { ChevronDown, ImageIcon, Plus, Trash2, Upload, X } from "lucide-react"
 import {
   type AwardItem,
@@ -197,68 +197,6 @@ export function EditPanel({
           [key]: (d[key] as { id: string }[]).map((x) => (x.id === id ? { ...x, ...patch } : x)),
         }) as ResumeData,
     )
-  // 草稿本地存储标识
-  const DRAFT_STORAGE_KEY = "resume_editor_draft"
-  // 自动保存定时器
-  const saveTimerRef = useRef<NodeJS.Timeout | null>(null)
-
-  // 手动保存草稿
-  const saveDraft = () => {
-    try {
-      window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(data))
-      alert(lang === "zh" ? "草稿已临时保存到浏览器本地" : "Draft saved locally")
-    } catch (err) {
-      console.error("保存草稿失败", err)
-      alert(lang === "zh" ? "保存失败，浏览器存储空间不足" : "Save failed, storage full")
-    }
-  }
-
-  // 读取本地草稿覆盖当前表单
-  const loadDraft = () => {
-    try {
-      const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY)
-      if (!raw) {
-        alert(lang === "zh" ? "暂无本地草稿" : "No local draft found")
-        return
-      }
-      const draftData = JSON.parse(raw) as ResumeData
-      setData(draftData)
-      alert(lang === "zh" ? "已加载上次草稿内容" : "Draft loaded successfully")
-    } catch (err) {
-      console.error("读取草稿失败", err)
-    }
-  }
-
-  // 清除本地存储的草稿
-  const clearDraft = () => {
-    window.localStorage.removeItem(DRAFT_STORAGE_KEY)
-    alert(lang === "zh" ? "本地草稿已清除（页面内容不会清空）" : "Local draft cleared")
-  }
-
-  // 页面打开时检测是否有草稿
-//  useEffect(() => {
-//    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY)
-//    if (raw) {
-//      const confirmRestore = window.confirm(
-//        lang === "zh"
-//          ? "检测到上次未保存的草稿，是否直接恢复？"
-//          : "Detect unsaved draft, restore now?"
-//      )
-//      if (confirmRestore) loadDraft()
-//    }
-//  }, [])
-
-  // 输入停止1秒自动缓存草稿（可选，不需要可删除整块useEffect）
-//  useEffect(() => {
-//    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
-//    saveTimerRef.current = setTimeout(() => {
-//      window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(data))
-//    }, 1000)
-//    return () => {
-//      if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
-//    }
-//  }, [data])
-
   const emptyRange = { start: "", end: "", untilNow: false }
 
   return (
@@ -381,31 +319,6 @@ export function EditPanel({
             </div>
           )}
         </div>
-      </div>
-
-      {/* 草稿操作按钮组 */}
-      <div className="flex gap-3 flex-wrap">
-        <button
-          type="button"
-          onClick={saveDraft}
-          className="px-4 py-2 rounded-md bg-primary text-white text-sm"
-        >
-          {lang === "zh" ? "临时保存草稿" : "Save Draft"}
-        </button>
-        <button
-          type="button"
-          onClick={loadDraft}
-          className="px-4 py-2 rounded-md border border-border text-sm"
-        >
-          {lang === "zh" ? "加载草稿" : "Load Draft"}
-        </button>
-        <button
-          type="button"
-          onClick={clearDraft}
-          className="px-4 py-2 rounded-md border border-destructive text-destructive text-sm"
-        >
-          {lang === "zh" ? "清除本地草稿" : "Clear Draft"}
-        </button>
       </div>
 
       {/* Section manager */}
