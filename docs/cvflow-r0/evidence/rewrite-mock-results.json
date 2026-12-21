@@ -1,0 +1,356 @@
+{
+  "401": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "Synthetic upstream authentication failure"
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": false,
+    "headerOrigin": "*"
+  },
+  "429": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "Synthetic upstream rate limit"
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": false,
+    "headerOrigin": "*"
+  },
+  "http-options": {
+    "status": 200,
+    "origin": "*",
+    "methods": "POST, OPTIONS"
+  },
+  "http-missing-key": {
+    "status": 500,
+    "body": {
+      "error": "服务端未配置 SILICONFLOW_API_KEY"
+    }
+  },
+  "generic": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "result": {
+        "intro": "SYNTHETIC_LOG_MARKER_827",
+        "work": [
+          {
+            "id": "W1",
+            "org": "Synthetic Company",
+            "role": "Synthetic employee",
+            "bullets": [
+              "Enhanced wording"
+            ]
+          }
+        ]
+      },
+      "choices": [
+        {
+          "message": {
+            "content": "{\"intro\":\"SYNTHETIC_LOG_MARKER_827\",\"work\":[{\"id\":\"W1\",\"org\":\"Synthetic Company\",\"role\":\"Synthetic employee\",\"bullets\":[\"Enhanced wording\"]}]}"
+          }
+        }
+      ]
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": true,
+    "headerOrigin": "*"
+  },
+  "targeted": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "result": {
+        "intro": "SYNTHETIC_LOG_MARKER_827",
+        "work": [
+          {
+            "id": "W1",
+            "org": "Synthetic Company",
+            "role": "Synthetic employee",
+            "bullets": [
+              "Enhanced wording"
+            ]
+          }
+        ]
+      },
+      "choices": [
+        {
+          "message": {
+            "content": "{\"intro\":\"SYNTHETIC_LOG_MARKER_827\",\"work\":[{\"id\":\"W1\",\"org\":\"Synthetic Company\",\"role\":\"Synthetic employee\",\"bullets\":[\"Enhanced wording\"]}]}"
+          }
+        }
+      ]
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": false,
+    "targetedPrompt": true,
+    "timeoutConfigured": false,
+    "loggedContent": true,
+    "headerOrigin": "*"
+  },
+  "trimmed-blank-jd": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "result": {
+        "intro": "SYNTHETIC_LOG_MARKER_827",
+        "work": [
+          {
+            "id": "W1",
+            "org": "Synthetic Company",
+            "role": "Synthetic employee",
+            "bullets": [
+              "Enhanced wording"
+            ]
+          }
+        ]
+      },
+      "choices": [
+        {
+          "message": {
+            "content": "{\"intro\":\"SYNTHETIC_LOG_MARKER_827\",\"work\":[{\"id\":\"W1\",\"org\":\"Synthetic Company\",\"role\":\"Synthetic employee\",\"bullets\":[\"Enhanced wording\"]}]}"
+          }
+        }
+      ]
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": true,
+    "headerOrigin": "*"
+  },
+  "missing-data": {
+    "status": 400,
+    "body": {
+      "error": "没有可润色的内容"
+    },
+    "timeoutConfigured": false,
+    "loggedContent": false,
+    "headerOrigin": "*"
+  },
+  "invalid-json": {
+    "thrown": "SyntaxError",
+    "message": "Expected property name or '}' in JSON at position 1 (line 1 column 2)",
+    "upstreamCalled": false
+  },
+  "wrong-jd-type": {
+    "thrown": "TypeError",
+    "message": "jd.trim is not a function",
+    "upstreamCalled": false
+  },
+  "empty-upstream": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "AI 未返回润色内容"
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": false,
+    "headerOrigin": "*"
+  },
+  "markdown-upstream": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "result": {
+        "intro": "SYNTHETIC_LOG_MARKER_827",
+        "work": [
+          {
+            "id": "W1",
+            "org": "Synthetic Company",
+            "role": "Synthetic employee",
+            "bullets": [
+              "Enhanced wording"
+            ]
+          }
+        ],
+        "awards": [
+          {
+            "id": "not-requested",
+            "name": "Synthetic Award"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "message": {
+            "content": "{\"intro\":\"SYNTHETIC_LOG_MARKER_827\",\"work\":[{\"id\":\"W1\",\"org\":\"Synthetic Company\",\"role\":\"Synthetic employee\",\"bullets\":[\"Enhanced wording\"]}],\"awards\":[{\"id\":\"not-requested\",\"name\":\"Synthetic Award\"}]}"
+          }
+        }
+      ]
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": true,
+    "headerOrigin": "*"
+  },
+  "plaintext-upstream": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "result": {
+        "intro": "Synthetic unstructured output"
+      },
+      "choices": [
+        {
+          "message": {
+            "content": "{\"intro\":\"Synthetic unstructured output\"}"
+          }
+        }
+      ]
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": false,
+    "headerOrigin": "*"
+  },
+  "wrong-output-type": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "result": {
+        "work": "Incorrect output shape"
+      },
+      "choices": [
+        {
+          "message": {
+            "content": "{\"work\":\"Incorrect output shape\"}"
+          }
+        }
+      ]
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": false,
+    "headerOrigin": "*"
+  },
+  "missing-output-fields": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "result": {},
+      "choices": [
+        {
+          "message": {
+            "content": "{}"
+          }
+        }
+      ]
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": false,
+    "headerOrigin": "*"
+  },
+  "503-html": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "Unexpected token '<', \"<html>Synt\"... is not valid JSON"
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": false,
+    "headerOrigin": "*"
+  },
+  "network": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "synthetic fetch failed"
+    },
+    "model": "deepseek-ai/DeepSeek-V3",
+    "temperature": 0.6,
+    "responseFormat": {
+      "type": "json_object"
+    },
+    "genericPrompt": true,
+    "targetedPrompt": false,
+    "timeoutConfigured": false,
+    "loggedContent": false,
+    "headerOrigin": "*"
+  },
+  "no-key": {
+    "status": 500,
+    "body": {
+      "error": "服务端未配置 SILICONFLOW_API_KEY"
+    },
+    "timeoutConfigured": false,
+    "loggedContent": false,
+    "headerOrigin": "*"
+  },
+  "handler-options": {
+    "status": 200,
+    "origin": "*"
+  }
+}

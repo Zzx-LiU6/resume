@@ -1,0 +1,21 @@
+{
+  "touch390": {
+    "name": "Synthetic Mobile",
+    "previewUpdated": true,
+    "jd": "Synthetic mobile JD",
+    "export": "我的简历.pptx",
+    "menuRect": {
+      "x": -15.734375,
+      "y": 219.75,
+      "width": 222,
+      "height": 40
+    },
+    "escapeDismissed": false
+  },
+  "dev": {
+    "name": "Dev synthetic",
+    "externalConfigured": true,
+    "previewMockApplied": true,
+    "dialogs": []
+  }
+}
