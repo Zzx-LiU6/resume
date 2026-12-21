@@ -1,11 +1,14 @@
 import PptxGenJS from "pptxgenjs";
 import type { ResumeData, ResumeTheme, SectionMeta } from "@/lib/resume-types";
 
+type PptxColors = ResumeTheme["vars"];
+type PptxSlide = ReturnType<PptxGenJS["addSlide"]>;
+
 function hexToPptx(hex: string): string {
   return hex.replace("#", "");
 }
 
-function safeText(text: any): string {
+function safeText(text: unknown): string {
   return typeof text === "string" ? text.trim() : "";
 }
 
@@ -66,7 +69,7 @@ export async function exportToPPT(
 async function generateSplitLayout(
   pptx: PptxGenJS,
   data: ResumeData,
-  colors: any,
+  colors: PptxColors,
   sections: SectionMeta[]
 ) {
   const slide = pptx.addSlide();
@@ -595,7 +598,7 @@ async function generateSplitLayout(
 async function generateStackedLayout(
   pptx: PptxGenJS,
   data: ResumeData,
-  colors: any,
+  colors: PptxColors,
   sections: SectionMeta[]
 ) {
   const slide = pptx.addSlide();
@@ -1115,7 +1118,7 @@ async function generateStackedLayout(
 // ============================================================
 // 辅助函数
 // ============================================================
-function addSectionTitle(pptx: PptxGenJS, slide: any, title: string, x: number, y: number, width: number, colors: any) {
+function addSectionTitle(pptx: PptxGenJS, slide: PptxSlide, title: string, x: number, y: number, width: number, colors: PptxColors) {
   slide.addText(title, {
     x: x,
     y: y,
@@ -1135,7 +1138,7 @@ function addSectionTitle(pptx: PptxGenJS, slide: any, title: string, x: number, 
   });
 }
 
-function addTextBlock(slide: any, text: string, x: number, y: number, width: number, colors: any): number {
+function addTextBlock(slide: PptxSlide, text: string, x: number, y: number, width: number, colors: PptxColors): number {
   const lines = text.split("\n").filter(line => line.trim() !== "");
   const lineHeight = 0.7;
   const lineSpacing = 0.15;
