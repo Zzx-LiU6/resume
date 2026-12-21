@@ -1,5 +1,6 @@
 const {output: evidence, localOrigin, launch, mockURL} = require('./runtime.cjs');
 const fs=require('node:fs/promises');
+const assert=require('node:assert/strict');
 const origin = localOrigin(process.env.CV_AUDIT_FRONTEND || 'http://127.0.0.1:3100');
 const devOrigin = localOrigin(process.env.CV_AUDIT_DEV || 'http://127.0.0.1:3101');
 (async()=>{
@@ -9,12 +10,13 @@ const devOrigin = localOrigin(process.env.CV_AUDIT_DEV || 'http://127.0.0.1:3101
  const page=await device.newPage();
  await page.route('**/*',r=>r.request().url() !== mockURL && r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  await page.goto(origin);
+ await page.locator('[data-draft-status]:not([data-draft-status="loading"])').waitFor();
  await page.getByLabel('姓名').fill('Synthetic Mobile');
  await page.getByRole('button',{name:'自我介绍',exact:true}).tap();
  await page.getByPlaceholder('写下你的自我介绍...').fill('合成触屏正文');
  await page.getByRole('button',{name:/JD 定向润色/}).tap();
  await page.locator('#jd-input').fill('Synthetic mobile JD');
- await page.getByRole('button',{name:'临时保存草稿'}).tap();
+ await page.getByRole('button',{name:'保存草稿'}).tap();
  await page.locator('header.no-print button').evaluateAll(bs=>bs.length);
  const exportBtn=page.locator('header.no-print button').filter({has:page.locator('svg.lucide-download')});
  await exportBtn.tap();
@@ -40,12 +42,16 @@ const devOrigin = localOrigin(process.env.CV_AUDIT_DEV || 'http://127.0.0.1:3101
    return url.startsWith(devOrigin+'/')?r.continue():r.abort();
  });
  await p.goto(devOrigin+'/');
+ await p.locator('[data-draft-status]:not([data-draft-status="loading"])').waitFor();
  await p.getByLabel('姓名').fill('Dev synthetic');
  await p.getByRole('button',{name:'自我介绍',exact:true}).click();
  await p.getByPlaceholder('写下你的自我介绍...').fill('Dev synthetic text');
  await p.getByRole('button',{name:'AI一键润色'}).click();
  await p.getByRole('button',{name:/已润色/}).waitFor();
  result.dev={name:await p.getByLabel('姓名').inputValue(),externalConfigured:devRequestCaught,previewMockApplied:(await p.locator('#resume-preview').textContent()).includes('Dev mocked result'),dialogs};
+ assert.equal(result.touch390.name,'Synthetic Mobile');
+ assert.equal(result.dev.name,'Dev synthetic');
+ assert.ok(result.touch390.previewUpdated && result.dev.previewMockApplied);
  await browser.close();
  await fs.writeFile(evidence+'/additional-browser.json',JSON.stringify(result,null,2));
  console.log(result);

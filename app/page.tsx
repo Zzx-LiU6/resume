@@ -2,30 +2,31 @@
 
 import { useMemo, useState, useRef } from "react"
 import { EditPanel } from "@/components/resume/edit-panel"
-import { PreviewFrame } from "@/components/resume/preview-frame"
+import { DraftControls } from "@/components/resume/draft-controls"
+import { useResumeDraft } from "@/components/resume/use-resume-draft"
 import { ResumePreview } from "@/components/resume/resume-preview"
-import { type LayoutMode, Toolbar } from "@/components/resume/toolbar"
-import { DEFAULT_SECTIONS, MOCK_DATA } from "@/lib/resume-mock"
+import { Toolbar } from "@/components/resume/toolbar"
+import type { DraftState } from "@/lib/resume-draft"
 import {
-  type Lang,
   type ResumeData,
-  type SectionMeta,
   type SectionType,
-  type ThemeId,
   THEMES,
 } from "@/lib/resume-types"
 import { ChevronDown, ChevronRight } from "lucide-react"
 
 export default function Page() {
-  const [data, setData] = useState<ResumeData>(MOCK_DATA)
+  const draft = useResumeDraft()
+  const { data, sections, themeId, layout, lang, fontScale, showPhoto } = draft.snapshot
   const [isRewritingWork, setIsRewritingWork] = useState(false)
   const [workRewritten, setWorkRewritten] = useState(false)
-  const [sections, setSections] = useState<SectionMeta[]>(DEFAULT_SECTIONS)
-  const [themeId, setThemeId] = useState<ThemeId>("classic")
-  const [layout, setLayout] = useState<LayoutMode>("split")
-  const [lang, setLang] = useState<Lang>("zh")
-  const [fontScale, setFontScale] = useState(1)
-  const [showPhoto, setShowPhoto] = useState(true)
+
+  const setField = <K extends keyof DraftState>(key: K, value: DraftState[K]) =>
+    draft.edit((current) => Object.is(current[key], value) ? current : { ...current, [key]: value })
+  const setData = (update: React.SetStateAction<ResumeData>) =>
+    draft.edit((current) => {
+      const next = typeof update === "function" ? update(current.data) : update
+      return next === current.data ? current : { ...current, data: next }
+    })
 
   const [jd, setJd] = useState("")
   const [jdExpanded, setJdExpanded] = useState(false)
@@ -35,15 +36,28 @@ export default function Page() {
   const theme = useMemo(() => THEMES.find((t) => t.id === themeId) ?? THEMES[0], [themeId])
 
   const reorder = (from: number, to: number) =>
-    setSections((prev) => {
-      const next = [...prev]
+    draft.edit((current) => {
+      const next = [...current.sections]
       const [moved] = next.splice(from, 1)
       next.splice(to, 0, moved)
-      return next
+      return { ...current, sections: next }
     })
 
   const toggle = (type: SectionType) =>
-    setSections((prev) => prev.map((s) => (s.type === type ? { ...s, visible: !s.visible } : s)))
+    draft.edit((current) => ({
+      ...current,
+      sections: current.sections.map((section) =>
+        section.type === type ? { ...section, visible: !section.visible } : section,
+      ),
+    }))
+
+  const resetDocumentSession = () => {
+    originalDataRef.current = null
+    setWorkRewritten(false)
+    setJd("")
+    setJdExpanded(false)
+    setProgressText("")
+  }
 
   const restoreOriginal = () => {
     if (!originalDataRef.current) {
@@ -125,11 +139,13 @@ export default function Page() {
         }),
       })
 
+      if (!draft.isCurrentDocument()) return
       setProgressText("⏳ AI 正在润色中，请稍候...")
 
       console.log("4. 收到响应，状态码:", response.status)
 
       const payload = await response.json()
+      if (!draft.isCurrentDocument()) return
       console.log("5. 解析后的 payload:", payload)
 
       if (!response.ok) {
@@ -171,6 +187,7 @@ export default function Page() {
       setProgressText("✅ 润色完成！")
       window.setTimeout(() => setProgressText(""), 3000)
     } catch (error) {
+      if (!draft.isCurrentDocument()) return
       console.error("润色失败:", error)
       setProgressText("❌ 润色失败，请重试")
       window.setTimeout(() => setProgressText(""), 3000)
@@ -181,16 +198,16 @@ export default function Page() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/40">
+    <div className="min-h-screen bg-muted/40" inert={draft.status.kind === "loading"}>
       <Toolbar
         layout={layout}
-        onLayoutChange={setLayout}
+        onLayoutChange={(value) => setField("layout", value)}
         themeId={themeId}
-        onThemeChange={setThemeId}
+        onThemeChange={(value) => setField("themeId", value)}
         lang={lang}
-        onLangChange={setLang}
+        onLangChange={(value) => setField("lang", value)}
         fontScale={fontScale}
-        onFontScaleChange={setFontScale}
+        onFontScaleChange={(value) => setField("fontScale", value)}
         onExportPDF={handleExportPDF}
         onExportPPT={handleExportPPT}
         onRewriteWork={rewriteWork}
@@ -241,13 +258,16 @@ export default function Page() {
         {/* 编辑区 */}
         <section className="no-print w-full min-w-0 lg:w-[440px] lg:shrink-0">
           <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-2">
+            <div className="mb-4">
+              <DraftControls draft={draft} lang={lang} onReplace={resetDocumentSession} />
+            </div>
             <EditPanel
               data={data}
               setData={setData}
               sections={sections}
               lang={lang}
               showPhoto={showPhoto}
-              onTogglePhoto={setShowPhoto}
+              onTogglePhoto={(value) => setField("showPhoto", value)}
               onReorder={reorder}
               onToggle={toggle}
             />
