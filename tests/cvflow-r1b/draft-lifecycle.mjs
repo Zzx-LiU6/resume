@@ -487,10 +487,17 @@ await run('photo-and-settings-changes-persist', async (ctx) => {
 
 await run('mock-ai-and-replacement', async (ctx) => {
   const page = await newPage(ctx,stored(data));
-  const ai = () => page.getByRole('button',{name:/AI一键润色|已润色/});
-  await page.route(mockURL, (route) => route.fulfill({ json:{ choices:[{message:{content:JSON.stringify({intro:'Synthetic AI result'})}}] } }));
+  const ai = () => page.getByRole('button',{name:'AI一键润色',exact:true});
+  const result = (route,value) => ({
+    version:2,requestId:route.request().postDataJSON().requestId,
+    changes:[{section:'intro',field:'text',value}],
+  });
+  await page.route(mockURL, (route) => route.fulfill({ json:result(route,'Synthetic AI result') }));
   await ai().click();
-  await page.getByRole('button',{name:/已润色/}).waitFor();
+  const apply = page.getByRole('button',{name:'应用建议（1）',exact:true});
+  await apply.waitFor();
+  assert.equal((await getState(page)).data.intro,data.intro);
+  await apply.click();
   await status(page,'saved');
   assert.equal((await getState(page)).data.intro,'Synthetic AI result');
   await page.unroute(mockURL);
@@ -499,8 +506,14 @@ await run('mock-ai-and-replacement', async (ctx) => {
   const response = new Promise((resolve) => { completed = resolve; });
   await page.route(mockURL, async (route) => {
     await new Promise((resolve) => { release = resolve; });
-    await route.fulfill({ json:{ choices:[{message:{content:JSON.stringify({intro:'Old in-flight AI result'})}}] } });
-    completed();
+    try {
+      await route.fulfill({ json:result(route,'Old in-flight AI result') });
+    } catch (error) {
+      // The retired request can already be gone from the browser.
+      if (!/interception|target.*closed/i.test(error.message)) throw error;
+    } finally {
+      completed();
+    }
   });
   await ai().click();
   for (let i=0; i<30 && !release; i++) await page.waitForTimeout(50);
@@ -510,7 +523,8 @@ await run('mock-ai-and-replacement', async (ctx) => {
   await response;
   await pause(page);
   assert.equal((await getState(page)).data.intro,'');
-  assert.equal(await page.getByRole('button',{name:'恢复原文'}).count(),0);
+  assert.equal(await page.getByRole('button',{name:'撤销润色'}).count(),0);
+  await page.getByText('简历已切换，旧润色已失效。').waitFor();
 });
 
 await run('browser-crash-restores-successful-save', async () => {

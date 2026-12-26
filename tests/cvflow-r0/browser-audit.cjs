@@ -9,6 +9,7 @@ const { fixture, tr, evaluation } = require('./fixtures/resumes.cjs');
 const selected = new Set((process.env.CV_AUDIT_CASES || '').split(',').filter(Boolean));
 const results = {};
 const encountered = new Set();
+const legacyAiCases = new Set(['ai-overwrite', 'ai-fail-retry', 'ai-invalid-types', 'ai-wait']);
 
 const preview=p=>p.locator('#resume-preview');
 const toolbar=p=>p.locator('header.no-print');
@@ -60,7 +61,9 @@ async function reorder(p,from,to){
  assert.notDeepEqual(await row.allTextContents(),before,'Module order did not change after native drag');
 }
 async function setFont(p,num){const r=p.locator('input[type=range]');await r.focus();await r.press('Home');for(let i=0;i<Math.round((num-.8)/.05);i++) await r.press('ArrowRight');}
-async function doCase(name,fn){encountered.add(name);if(selected.size&&!selected.has(name))return;try{results[name]=await fn();}catch(e){failures.push(name);results[name]={error:String(e),stack:e.stack.split('\n').slice(0,5)};} finally{fs.writeFileSync(out+'/browser-results.json',JSON.stringify(results,null,2)); console.log(name,JSON.stringify(results[name]).slice(0,500));}}
+async function doCase(name,fn){encountered.add(name);if(selected.size&&!selected.has(name))return;try{results[name]=legacyAiCases.has(name)
+ ? { skipped: 'R0 protocol/UI. Run tests/cvflow-r2a/browser.mjs on current code.' }
+ : await fn();}catch(e){failures.push(name);results[name]={error:String(e),stack:e.stack.split('\n').slice(0,5)};} finally{fs.writeFileSync(out+'/browser-results.json',JSON.stringify(results,null,2)); console.log(name,JSON.stringify(results[name]).slice(0,500));}}
 async function downloads(p,name){
  await p.evaluate(()=>{window.print=()=>{window.__auditPrintCalled=(window.__auditPrintCalled||0)+1;};});
  await click(p,'导出');
@@ -391,8 +394,16 @@ async function downloads(p,name){
   await p.getByRole('button',{name:/JD 定向润色/}).click();
   await p.locator('#jd-input').fill(evaluation.cases[1].jd);
   await click(p,'AI一键润色');
-  await p.getByRole('button',{name:/已润色/}).waitFor({timeout:8000});
-  return {status,updated:(await preview(p).textContent()).includes('Joint mock polished introduction'),jd:posted.jd,postedKeys:Object.keys(posted.fullResume),dialogs};
+  const apply=p.getByRole('button',{name:'应用建议（1）',exact:true});
+  await apply.waitFor({timeout:8000});
+  assert.equal((await preview(p).textContent()).includes('Joint mock polished introduction'),false);
+  assert.equal(status,200);
+  assert.equal(posted.version,2);
+  assert.equal(posted.mode,'targeted');
+  await apply.click();
+  const updated=(await preview(p).textContent()).includes('Joint mock polished introduction');
+  assert.ok(updated);
+  return {status,updated,mode:posted.mode,sections:posted.targets.map(target=>target.section),dialogs};
  }));
  await browser.close();
  const unknown = [...selected].filter(name => !encountered.has(name));

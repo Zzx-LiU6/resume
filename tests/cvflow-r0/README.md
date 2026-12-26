@@ -21,13 +21,13 @@ CV_AUDIT_CASES=01-zh,crud node tests/cvflow-r0/browser-audit.cjs
 python tests/cvflow-r0/inspect-exports.py
 ```
 
-不设置 `CV_AUDIT_CASES` 会运行全部前端观察用例。未提供后端 Mock 地址时，全量入口会把跨仓用例记录为跳过。可单独选 `01-zh` 到 `08-dark` 中的样本名、`crud`、`draft-settings`、`ai-overwrite` 等，具体名称见脚本。触屏与开发模式补充脚本为 `node tests/cvflow-r0/additional-browser.cjs`，需要静态和开发服务器同时运行，开发服务器可用 `npm run dev -- --hostname 127.0.0.1 --port 3101`。
+不设置 `CV_AUDIT_CASES` 会运行全部前端观察用例。未提供后端 Mock 地址时，全量入口会把跨仓用例记录为跳过。可单独选 `01-zh` 到 `08-dark` 中的样本名、`crud`、`draft-settings` 等，具体名称见脚本。旧 AI UI 与协议的用例在当前版本标记为跳过，当前判定见 [R2A 专项](../cvflow-r2a/README.md)。触屏与开发模式补充脚本为 `node tests/cvflow-r0/additional-browser.cjs`，需要静态和开发服务器同时运行，开发服务器可用 `npm run dev -- --hostname 127.0.0.1 --port 3101`。
 
 如需复核 PPTX 渲染，把 LibreOffice 转出的 PDF 放入输出目录的 `office/`。运行 `python tests/cvflow-r0/screenshot-sheet.py` 生成联系表。XML 与文本坐标检查无需 Office。
 
 ## 跨仓库入口
 
-按 [rewrite 基线及测试说明](https://github.com/Zzx-LiU6/rewrite) 中候选路径 `tests/cvflow-r0/README.md` 启动本机 Mock 后端，并保持前端静态服务器运行。两个候选分支尚未入库时直接从同级 rewrite 检出读取上述说明。
+按 [R2A 专项](../cvflow-r2a/README.md) 启动本机 Mock 后端，并保持前端静态服务器运行。
 
 ```bash
 CV_AUDIT_CASES=joined-local CV_AUDIT_JOINED_ORIGIN=http://127.0.0.1:3104 \

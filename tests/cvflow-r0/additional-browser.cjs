@@ -38,7 +38,13 @@ const devOrigin = localOrigin(process.env.CV_AUDIT_DEV || 'http://127.0.0.1:3101
  let devRequestCaught=false;
  await p.route('**/*',r=> {
    const url=r.request().url();
-   if(url===mockURL){devRequestCaught=true;return r.fulfill({json:{success:true,choices:[{message:{content:'{"intro":"Dev mocked result"}'}}]}});}
+   if(url===mockURL){
+     devRequestCaught=true;
+     return r.fulfill({json:{
+       version:2,requestId:r.request().postDataJSON().requestId,
+       changes:[{section:'intro',field:'text',value:'Dev mocked result'}],
+     }});
+   }
    return url.startsWith(devOrigin+'/')?r.continue():r.abort();
  });
  await p.goto(devOrigin+'/');
@@ -47,7 +53,7 @@ const devOrigin = localOrigin(process.env.CV_AUDIT_DEV || 'http://127.0.0.1:3101
  await p.getByRole('button',{name:'自我介绍',exact:true}).click();
  await p.getByPlaceholder('写下你的自我介绍...').fill('Dev synthetic text');
  await p.getByRole('button',{name:'AI一键润色'}).click();
- await p.getByRole('button',{name:/已润色/}).waitFor();
+ await p.getByRole('button',{name:'应用建议（1）',exact:true}).click();
  result.dev={name:await p.getByLabel('姓名').inputValue(),externalConfigured:devRequestCaught,previewMockApplied:(await p.locator('#resume-preview').textContent()).includes('Dev mocked result'),dialogs};
  assert.equal(result.touch390.name,'Synthetic Mobile');
  assert.equal(result.dev.name,'Dev synthetic');
