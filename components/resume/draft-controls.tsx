@@ -28,10 +28,11 @@ const statusText = {
 
 const button = "rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted disabled:opacity-50"
 
-export function DraftControls({ draft, lang, onReplace }: {
+export function DraftControls({ draft, lang, onReplace, onClear }: {
   draft: ResumeDraft
   lang: Lang
   onReplace: () => void
+  onClear: () => void
 }) {
   const titleId = useId()
   const file = useRef<HTMLInputElement>(null)
@@ -156,10 +157,10 @@ export function DraftControls({ draft, lang, onReplace }: {
         }}>{t("新建空白简历", "New Blank Résumé")}</button>
         <button type="button" className={`${button} text-destructive`} onClick={() => {
           setNotice(undefined)
-          draft.clear(() => window.confirm(t(
+          if (draft.clear(() => window.confirm(t(
             "仅清除此网站 CVFlow 的新版草稿，保留当前编辑页面、旧版草稿及其他网站数据。继续吗？",
             "Clear only the current-format CVFlow draft for this site. The open editor, legacy draft and other sites' data will remain. Continue?",
-          )))
+          )))) onClear()
         }}>{t("清除本地草稿", "Clear Draft")}</button>
       </fieldset>
       <dialog ref={dialog} onClose={() => setDialogOpen(false)} aria-labelledby={`${titleId}-blank`} className="fixed inset-0 m-auto w-[min(94vw,30rem)] rounded-lg border border-border bg-card p-5 text-foreground shadow-lg backdrop:bg-black/40">

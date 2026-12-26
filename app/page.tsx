@@ -1,8 +1,10 @@
 "use client"
 
-import { useMemo, useState, useRef } from "react"
+import { useMemo, useState } from "react"
 import { EditPanel } from "@/components/resume/edit-panel"
 import { DraftControls } from "@/components/resume/draft-controls"
+import { AiFeedback, AiSuggestions } from "@/components/resume/ai-suggestions"
+import { useAiRewrite } from "@/components/resume/use-ai-rewrite"
 import { useResumeDraft } from "@/components/resume/use-resume-draft"
 import { ResumePreview } from "@/components/resume/resume-preview"
 import { Toolbar } from "@/components/resume/toolbar"
@@ -17,8 +19,7 @@ import { ChevronDown, ChevronRight } from "lucide-react"
 export default function Page() {
   const draft = useResumeDraft()
   const { data, sections, themeId, layout, lang, fontScale, showPhoto } = draft.snapshot
-  const [isRewritingWork, setIsRewritingWork] = useState(false)
-  const [workRewritten, setWorkRewritten] = useState(false)
+  const ai = useAiRewrite(draft)
 
   const setField = <K extends keyof DraftState>(key: K, value: DraftState[K]) =>
     draft.edit((current) => Object.is(current[key], value) ? current : { ...current, [key]: value })
@@ -30,8 +31,6 @@ export default function Page() {
 
   const [jd, setJd] = useState("")
   const [jdExpanded, setJdExpanded] = useState(false)
-  const [progressText, setProgressText] = useState("")
-  const originalDataRef = useRef<ResumeData | null>(null)
 
   const theme = useMemo(() => THEMES.find((t) => t.id === themeId) ?? THEMES[0], [themeId])
 
@@ -52,39 +51,9 @@ export default function Page() {
     }))
 
   const resetDocumentSession = () => {
-    originalDataRef.current = null
-    setWorkRewritten(false)
+    ai.invalidate()
     setJd("")
     setJdExpanded(false)
-    setProgressText("")
-  }
-
-  const restoreOriginal = () => {
-    if (!originalDataRef.current) {
-      alert("没有可恢复的原文（请先进行一次润色）")
-      return
-    }
-    setData(originalDataRef.current)
-    setWorkRewritten(false)
-  }
-
-  // ✅ 检查字段是否真正有内容（排除 id 字段）
-  const hasContent = (value: unknown): boolean => {
-    if (Array.isArray(value)) {
-      return value.some((item) => {
-        if (typeof item !== "object" || item === null) return false
-        return Object.entries(item).some(([key, val]) => {
-          if (key === "id") return false
-          if (typeof val === "string" && val.trim() !== "") return true
-          if (Array.isArray(val) && val.some(v => typeof v === "string" && v.trim() !== "")) return true
-          return false
-        })
-      })
-    }
-    if (typeof value === "string") {
-      return value.trim() !== ""
-    }
-    return false
   }
 
   // 导出 PDF
@@ -99,103 +68,6 @@ export default function Page() {
     });
   };
 
-  const rewriteWork = async () => {
-    console.log("1. 按钮被点击了！")
-    setIsRewritingWork(true)
-    setWorkRewritten(false)
-
-    originalDataRef.current = JSON.parse(JSON.stringify(data))
-
-    try {
-      const nonEmptyData: Partial<ResumeData> = {}
-      if (hasContent(data.intro)) nonEmptyData.intro = data.intro
-      if (hasContent(data.work)) nonEmptyData.work = data.work
-      if (hasContent(data.internship)) nonEmptyData.internship = data.internship
-      if (hasContent(data.project)) nonEmptyData.project = data.project
-      if (hasContent(data.education)) nonEmptyData.education = data.education
-      if (hasContent(data.skills)) nonEmptyData.skills = data.skills
-      if (hasContent(data.evaluation)) nonEmptyData.evaluation = data.evaluation
-
-      if (Object.keys(nonEmptyData).length === 0) {
-        setProgressText("⚠️ 没有可润色的内容，请先填写简历")
-        window.setTimeout(() => setProgressText(""), 3000)
-        alert("请先填写一些简历内容（如工作经历、项目等）")
-        setIsRewritingWork(false)
-        return
-      }
-
-      const fields = Object.keys(nonEmptyData)
-      setProgressText(`📡 正在发送 ${fields.length} 个字段...`)
-
-      console.log("2. 准备发送的数据（仅非空字段）:", nonEmptyData)
-      console.log("3. JD 内容:", jd || "(无)")
-
-      const response = await fetch("https://rewrite-psi.vercel.app/api/rewrite", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullResume: nonEmptyData,
-          jd: jd.trim(),
-        }),
-      })
-
-      if (!draft.isCurrentDocument()) return
-      setProgressText("⏳ AI 正在润色中，请稍候...")
-
-      console.log("4. 收到响应，状态码:", response.status)
-
-      const payload = await response.json()
-      if (!draft.isCurrentDocument()) return
-      console.log("5. 解析后的 payload:", payload)
-
-      if (!response.ok) {
-        throw new Error(payload.error || `请求失败（${response.status}）`)
-      }
-
-      const content = payload.choices?.[0]?.message?.content
-      console.log("6. 提取的 content:", content)
-
-      if (!content) {
-        throw new Error("AI 未返回润色内容")
-      }
-
-      let result
-      try {
-        result = JSON.parse(content)
-        console.log("7. 解析为 JSON 成功:", result)
-      } catch {
-        result = { intro: content }
-        console.log("7. 解析为纯文本，作为 intro:", result)
-      }
-
-      setProgressText("📝 正在应用润色结果...")
-
-      console.log("8. 准备更新 data...")
-      setData((oldData) => ({
-        ...oldData,
-        intro: result.intro ?? oldData.intro,
-        work: result.work ?? oldData.work,
-        internship: result.internship ?? oldData.internship,
-        project: result.project ?? oldData.project,
-        education: result.education ?? oldData.education,
-        skills: result.skills ?? oldData.skills,
-        evaluation: result.evaluation ?? oldData.evaluation,
-      }))
-      console.log("9. data 更新完成")
-
-      setWorkRewritten(true)
-      setProgressText("✅ 润色完成！")
-      window.setTimeout(() => setProgressText(""), 3000)
-    } catch (error) {
-      if (!draft.isCurrentDocument()) return
-      console.error("润色失败:", error)
-      setProgressText("❌ 润色失败，请重试")
-      window.setTimeout(() => setProgressText(""), 3000)
-      alert(error instanceof Error ? error.message : "简历润色失败，请重试")
-    } finally {
-      setIsRewritingWork(false)
-    }
-  }
 
   return (
     <div className="min-h-screen bg-muted/40" inert={draft.status.kind === "loading"}>
@@ -210,11 +82,11 @@ export default function Page() {
         onFontScaleChange={(value) => setField("fontScale", value)}
         onExportPDF={handleExportPDF}
         onExportPPT={handleExportPPT}
-        onRewriteWork={rewriteWork}
-        isRewritingWork={isRewritingWork}
-        workRewritten={workRewritten}
-        onRestoreOriginal={restoreOriginal}
-        progressText={progressText}
+        onRewriteWork={() => void ai.start(jd)}
+        aiPhase={ai.phase.kind}
+        canUndoRewrite={ai.canUndo}
+        onUndoRewrite={ai.undo}
+        onCancelRewrite={ai.cancel}
       />
 
       {/* JD 输入框（可折叠） */}
@@ -254,12 +126,17 @@ export default function Page() {
         </div>
       </div>
 
+      {ai.notice && <AiFeedback notice={ai.notice} lang={lang} />}
+      {ai.phase.kind === "preview" && (
+        <AiSuggestions edits={ai.phase.edits} data={data} lang={lang} onConfirm={ai.confirm} onCancel={ai.cancel} />
+      )}
+
       <main className="mx-auto flex max-w-[1600px] flex-col gap-6 p-4 sm:p-6 lg:flex-row">
         {/* 编辑区 */}
         <section className="no-print w-full min-w-0 lg:w-[440px] lg:shrink-0">
           <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-2">
             <div className="mb-4">
-              <DraftControls draft={draft} lang={lang} onReplace={resetDocumentSession} />
+              <DraftControls draft={draft} lang={lang} onReplace={resetDocumentSession} onClear={ai.invalidate} />
             </div>
             <EditPanel
               data={data}

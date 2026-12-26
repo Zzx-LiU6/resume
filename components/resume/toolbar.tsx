@@ -19,10 +19,10 @@ export function Toolbar({
   onExportPDF,
   onExportPPT,
   onRewriteWork,
-  isRewritingWork,
-  workRewritten,
-  onRestoreOriginal,
-  progressText,
+  aiPhase,
+  canUndoRewrite,
+  onUndoRewrite,
+  onCancelRewrite,
 }: {
   layout: LayoutMode
   onLayoutChange: (l: LayoutMode) => void
@@ -35,10 +35,10 @@ export function Toolbar({
   onExportPDF: () => void
   onExportPPT: () => void
   onRewriteWork: () => void
-  isRewritingWork: boolean
-  workRewritten: boolean
-  onRestoreOriginal: () => void
-  progressText: string
+  aiPhase: "idle" | "loading" | "preview"
+  canUndoRewrite: boolean
+  onUndoRewrite: () => void
+  onCancelRewrite: () => void
 }) {
   const [exportOpen, setExportOpen] = useState(false)
 
@@ -95,30 +95,28 @@ export function Toolbar({
           {/* 主题切换 */}
           <ThemeSwitcher themeId={themeId} onThemeChange={onThemeChange} />
 
-          {/* 恢复原文按钮 */}
-          {workRewritten && (
-            <button
-              type="button"
-              onClick={onRestoreOriginal}
-              className="flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
+          {canUndoRewrite && (
+            <button type="button" onClick={onUndoRewrite} disabled={aiPhase !== "idle"}
+              className="flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-60">
               <RotateCcw className="h-4 w-4" />
-              <span className="hidden sm:inline">恢复原文</span>
+              {lang === "zh" ? "撤销润色" : "Undo polishing"}
             </button>
           )}
-
-          {/* 润色按钮 */}
-          <button
-            type="button"
-            onClick={onRewriteWork}
-            disabled={isRewritingWork}
-            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isRewritingWork ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            <span>
-              {isRewritingWork ? progressText || "润色中..." : workRewritten ? "✅ 已润色" : "AI一键润色"}
-            </span>
+          <button type="button" onClick={onRewriteWork} disabled={aiPhase !== "idle"}
+            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-60">
+            {aiPhase === "loading" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {aiPhase === "loading"
+              ? (lang === "zh" ? "润色中…" : "Polishing…")
+              : aiPhase === "preview"
+                ? (lang === "zh" ? "等待确认" : "Review pending")
+                : (lang === "zh" ? "AI一键润色" : "Polish with AI")}
           </button>
+          {aiPhase === "loading" && (
+            <button type="button" onClick={onCancelRewrite}
+              className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-muted">
+              {lang === "zh" ? "取消润色" : "Cancel polishing"}
+            </button>
+          )}
 
           {/* 导出下拉菜单 */}
           <div className="relative">
