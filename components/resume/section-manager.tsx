@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Eye, EyeOff, GripVertical } from "lucide-react"
-import { type Lang, type SectionMeta, type SectionType, SECTION_TITLES } from "@/lib/resume-types"
+import { type Lang, type SectionMeta, type SectionType, sectionTitle } from "@/lib/resume-types"
 import { cn } from "@/lib/utils"
 
 export function SectionManager({
@@ -45,20 +45,17 @@ export function SectionManager({
           <button
             type="button"
             className="cursor-grab text-muted-foreground active:cursor-grabbing"
-            aria-label="拖动排序"
+            aria-label={lang === "zh" ? "拖动排序" : "Drag to reorder"}
           >
             <GripVertical className="h-4 w-4" />
           </button>
           <span className="flex-1 truncate text-sm text-foreground">
-            {SECTION_TITLES[s.type].zh}
-            {lang === "en" && (
-              <span className="ml-1.5 text-xs text-muted-foreground">{SECTION_TITLES[s.type].en}</span>
-            )}
+            {sectionTitle(s.type, lang)}
           </span>
           <button
             type="button"
             onClick={() => onToggle(s.type)}
-            aria-label={s.visible ? "隐藏该模块" : "显示该模块"}
+            aria-label={s.visible ? (lang === "zh" ? "隐藏该模块" : "Hide this section") : (lang === "zh" ? "显示该模块" : "Show this section")}
             className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             {s.visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}

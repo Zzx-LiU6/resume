@@ -2,10 +2,15 @@
 
 import { useState } from "react"
 import { ChevronDown, Columns2, Download, FileText, FileType, Languages, LoaderCircle, Rows2, Sparkles, Type, RotateCcw } from "lucide-react"
-import { type Lang, type ResumeTheme, type ThemeId, THEMES } from "@/lib/resume-types"
+import { APP_TITLE, type Lang, type ThemeId, THEMES } from "@/lib/resume-types"
 import { cn } from "@/lib/utils"
 
 export type LayoutMode = "split" | "stacked"
+
+const ENGLISH_THEME_NAMES: Record<ThemeId, string> = {
+  classic: "Classic Black", blue: "Business Blue", gray: "Neutral Gray", dark: "Midnight",
+  mint: "Mint", coffee: "Coffee", sky: "Sky Blue", minimal: "Minimal White",
+}
 
 export function Toolbar({
   layout,
@@ -41,6 +46,7 @@ export function Toolbar({
   onCancelRewrite: () => void
 }) {
   const [exportOpen, setExportOpen] = useState(false)
+  const zh = lang === "zh"
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
@@ -51,24 +57,23 @@ export function Toolbar({
             <FileText className="h-4 w-4" />
           </div>
           <div className="leading-tight">
-            <h1 className="text-sm font-semibold text-foreground">Resume Builder</h1>
-            <p className="text-[11px] text-muted-foreground">通用简历生成器</p>
+            <h1 className="text-sm font-semibold text-foreground">{APP_TITLE[lang]}</h1>
           </div>
         </div>
 
         <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
           {/* 布局切换 */}
-          <div className="flex items-center rounded-md border border-border p-0.5" role="group" aria-label="简历布局">
-            <ToggleBtn active={layout === "split"} onClick={() => onLayoutChange("split")} label="分栏">
+          <div className="flex items-center rounded-md border border-border p-0.5" role="group" aria-label={zh ? "简历布局" : "Resume layout"}>
+            <ToggleBtn active={layout === "split"} onClick={() => onLayoutChange("split")} label={zh ? "分栏" : "Two columns"}>
               <Columns2 className="h-4 w-4" />
             </ToggleBtn>
-            <ToggleBtn active={layout === "stacked"} onClick={() => onLayoutChange("stacked")} label="单栏">
+            <ToggleBtn active={layout === "stacked"} onClick={() => onLayoutChange("stacked")} label={zh ? "单栏" : "Single column"}>
               <Rows2 className="h-4 w-4" />
             </ToggleBtn>
           </div>
 
           {/* 语言切换 */}
-          <div className="flex items-center rounded-md border border-border p-0.5" role="group" aria-label="标题语言">
+          <div className="flex items-center rounded-md border border-border p-0.5" role="group" aria-label={zh ? "简历语言" : "Resume language"}>
             <Languages className="ml-1.5 h-4 w-4 text-muted-foreground" />
             <ToggleBtn active={lang === "zh"} onClick={() => onLangChange("zh")} label="中" alwaysLabel />
             <ToggleBtn active={lang === "en"} onClick={() => onLangChange("en")} label="EN" alwaysLabel />
@@ -84,7 +89,7 @@ export function Toolbar({
               step={0.05}
               value={fontScale}
               onChange={(e) => onFontScaleChange(Number(e.target.value))}
-              aria-label="字号缩放"
+              aria-label={zh ? "字号缩放" : "Font scale"}
               className="h-1.5 w-20 cursor-pointer accent-primary sm:w-24"
             />
             <span className="w-9 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
@@ -93,7 +98,7 @@ export function Toolbar({
           </div>
 
           {/* 主题切换 */}
-          <ThemeSwitcher themeId={themeId} onThemeChange={onThemeChange} />
+          <ThemeSwitcher themeId={themeId} onThemeChange={onThemeChange} lang={lang} />
 
           {canUndoRewrite && (
             <button type="button" onClick={onUndoRewrite} disabled={aiPhase !== "idle"}
@@ -123,10 +128,12 @@ export function Toolbar({
             <button
               type="button"
               onClick={() => setExportOpen(!exportOpen)}
+              aria-label={zh ? "导出" : "Export"}
+              aria-expanded={exportOpen}
               className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
             >
               <Download className="h-4 w-4" />
-              <span className="hidden sm:inline">导出</span>
+              <span className="hidden sm:inline">{zh ? "导出" : "Export"}</span>
               <ChevronDown className={cn("h-4 w-4 transition-transform", exportOpen && "rotate-180")} />
             </button>
 
@@ -138,8 +145,8 @@ export function Toolbar({
                   className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors"
                 >
                   <FileText className="h-4 w-4" />
-                  <span>导出为 PDF</span>
-                  <span className="ml-auto text-xs text-muted-foreground">推荐</span>
+                  <span>{zh ? "导出为 PDF" : "Export as PDF"}</span>
+                  <span className="ml-auto text-xs text-muted-foreground">{zh ? "推荐" : "Recommended"}</span>
                 </button>
                 <button
                   type="button"
@@ -147,12 +154,12 @@ export function Toolbar({
                   className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors border-t border-border"
                 >
                   <FileType className="h-4 w-4" />
-                  <span>导出为 PPT</span>
-                  <span className="ml-auto text-xs text-amber-500">⚠️ 实验性</span>
+                  <span>{zh ? "导出为 PPT" : "Export as PPT"}</span>
+                  <span className="ml-auto text-xs text-amber-500">{zh ? "实验性" : "Experimental"}</span>
                 </button>
                 <div className="border-t border-border px-4 py-2">
                   <p className="text-xs text-muted-foreground">
-                    💡 PPT 导出为实验功能，排版可能和预览略有差异，建议优先使用 PDF。
+                    {zh ? "PPT 排版可能与预览不同。建议优先使用 PDF。" : "PPT layout may differ from the preview. Use PDF for a closer match."}
                   </p>
                 </div>
               </div>
@@ -182,6 +189,7 @@ function ToggleBtn({
     <button
       type="button"
       onClick={onClick}
+      aria-label={label}
       aria-pressed={active}
       className={cn(
         "flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors",
@@ -198,27 +206,33 @@ function ToggleBtn({
 function ThemeSwitcher({
   themeId,
   onThemeChange,
+  lang,
 }: {
   themeId: ThemeId
   onThemeChange: (t: ThemeId) => void
+  lang: Lang
 }) {
+  const zh = lang === "zh"
   return (
-    <div className="flex items-center gap-1 rounded-md border border-border px-1.5 py-1" role="group" aria-label="配色主题">
-      {THEMES.map((t: ResumeTheme) => (
-        <button
-          key={t.id}
-          type="button"
-          onClick={() => onThemeChange(t.id)}
-          title={t.name}
-          aria-label={`主题 ${t.name}`}
-          aria-pressed={themeId === t.id}
-          className={cn(
-            "h-6 w-6 rounded-full border-2 transition-all",
-            themeId === t.id ? "scale-110 border-ring" : "border-border/50 hover:scale-105",
-          )}
-          style={{ background: t.swatch }}
-        />
-      ))}
+    <div className="flex items-center gap-1 rounded-md border border-border px-1.5 py-1" role="group" aria-label={zh ? "配色主题" : "Color theme"}>
+      {THEMES.map((theme) => {
+        const name = zh ? theme.name : ENGLISH_THEME_NAMES[theme.id]
+        return (
+          <button
+            key={theme.id}
+            type="button"
+            onClick={() => onThemeChange(theme.id)}
+            title={name}
+            aria-label={zh ? `主题 ${name}` : `Theme ${name}`}
+            aria-pressed={themeId === theme.id}
+            className={cn(
+              "h-6 w-6 rounded-full border-2 transition-all",
+              themeId === theme.id ? "scale-110 border-ring" : "border-border/50 hover:scale-105",
+            )}
+            style={{ background: theme.swatch }}
+          />
+        )
+      })}
     </div>
   )
 }

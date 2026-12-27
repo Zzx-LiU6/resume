@@ -12,6 +12,10 @@ import {
   type ResumeData,
   type SectionMeta,
   type SectionType,
+  type SectionTitleSettings,
+  DEFAULT_SECTION_TITLE,
+  MAX_SECTION_TITLE_LENGTH,
+  RESUME_LABELS,
   type SkillItem,
   uid,
   sectionTitle,
@@ -27,20 +31,23 @@ function Accordion({
   title,
   hidden,
   children,
-  defaultOpen,
+  lang,
+  titleSettings,
   action,
 }: {
   title: string
   hidden?: boolean
   children: React.ReactNode
-  defaultOpen?: boolean
+  lang: Lang
+  titleSettings: React.ReactNode
   action?: React.ReactNode
 }) {
-  const [open, setOpen] = useState(defaultOpen ?? false)
+  const [open, setOpen] = useState(false)
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card">
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
       >
@@ -48,20 +55,21 @@ function Accordion({
           {title}
           {hidden && (
             <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
-              已隐藏
+              {lang === "zh" ? "已隐藏" : "Hidden"}
             </span>
           )}
         </span>
         <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
       <div
+        inert={!open}
         className={cn(
           "grid transition-all duration-300 ease-in-out",
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-border p-4">{open && !hidden && action}{children}</div>
+          <div className="border-t border-border p-4">{open && !hidden && action}{titleSettings}{children}</div>
         </div>
       </div>
     </div>
@@ -71,10 +79,12 @@ function Accordion({
 function EntryCard({
   title,
   onDelete,
+  lang,
   children,
 }: {
   title: string
   onDelete: () => void
+  lang: Lang
   children: React.ReactNode
 }) {
   return (
@@ -85,7 +95,7 @@ function EntryCard({
           type="button"
           onClick={onDelete}
           className="flex items-center gap-1 rounded p-1 text-xs text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-          aria-label="删除该条目"
+          aria-label={lang === "zh" ? "删除该条目" : "Delete this entry"}
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
@@ -140,7 +150,7 @@ function Bullets({
             type="button"
             onClick={() => onChange(bullets.filter((_, idx) => idx !== i))}
             className="mt-1 rounded p-1 text-muted-foreground hover:text-destructive"
-            aria-label="删除该条描述"
+            aria-label={lang === "zh" ? "删除该条描述" : "Delete this bullet"}
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -164,6 +174,9 @@ export function EditPanel({
   lang,
   showPhoto,
   onTogglePhoto,
+  showBirthDate,
+  onToggleBirthDate,
+  onChangeTitle,
   onReorder,
   onToggle,
   onRewriteSection,
@@ -175,12 +188,54 @@ export function EditPanel({
   lang: Lang
   showPhoto: boolean
   onTogglePhoto: (v: boolean) => void
+  showBirthDate: boolean
+  onToggleBirthDate: (value: boolean) => void
+  onChangeTitle: (type: SectionType, patch: Partial<SectionTitleSettings>) => void
   onReorder: (from: number, to: number) => void
   onToggle: (type: SectionType) => void
   onRewriteSection: (section: AiSection) => void
   rewriteBusy: boolean
 }) {
-  const isHidden = (t: SectionType) => !sections.find((s) => s.type === t)?.visible
+  const zh = lang === "zh"
+  const sectionProps = (type: SectionType) => {
+    const section = sections.find((item) => item.type === type)
+    const title = sectionTitle(type, lang)
+    const settings = section?.title ?? DEFAULT_SECTION_TITLE
+    return {
+      lang,
+      title,
+      hidden: !section?.visible,
+      titleSettings: (
+        <details className="mb-3 rounded-md border border-border px-2.5 py-2 text-sm">
+          <summary className="cursor-pointer rounded text-xs font-medium focus-visible:outline-2 focus-visible:outline-ring"
+            aria-label={zh ? `${title}标题设置` : `Title settings for ${title}`}>
+            {zh ? "标题设置" : "Title settings"}
+          </summary>
+          <div className="mt-2 flex flex-col gap-2">
+            <Field label={zh ? "中文自定义标题" : "Custom English title"}>
+              <TextInput value={settings[lang]} maxLength={MAX_SECTION_TITLE_LENGTH}
+                placeholder={title} aria-describedby={`default-title-${type}`}
+                onChange={(event) => onChangeTitle(type, { [lang]: event.target.value })} />
+            </Field>
+            <p id={`default-title-${type}`} className="text-xs text-muted-foreground">
+              {zh ? `系统默认标题：${title}（最多 ${MAX_SECTION_TITLE_LENGTH} 字符）`
+                : `Default title: ${title} (${MAX_SECTION_TITLE_LENGTH} characters max)`}
+            </p>
+            <button type="button" disabled={!settings[lang]}
+              onClick={() => onChangeTitle(type, { [lang]: "" })}
+              className="w-fit rounded border border-border px-2 py-1 text-xs hover:bg-muted disabled:opacity-50">
+              {zh ? "恢复默认标题" : "Restore default title"}
+            </button>
+            <label className="flex w-fit cursor-pointer items-center gap-2 text-xs">
+              <input type="checkbox" role="switch" checked={settings.visible}
+                onChange={(event) => onChangeTitle(type, { visible: event.target.checked })} />
+              {zh ? "显示模块标题" : "Show section title"}
+            </label>
+          </div>
+        </details>
+      ),
+    }
+  }
   const rewriteAction = (section: AiSection) => (
     <div className="mb-3 flex flex-wrap items-center gap-2">
       <button type="button" disabled={rewriteBusy} onClick={() => onRewriteSection(section)}
@@ -242,7 +297,7 @@ export function EditPanel({
               onChange={(e) => setData((d) => ({ ...d, personal: { ...d.personal, gender: e.target.value } }))}
             />
           </Field>
-          <Field label={lang === "zh" ? "出生日期" : "Birth Date"}>
+          <Field label={RESUME_LABELS.birthMonth[lang]}>
             <input
               type="month"
               value={data.personal.birthDate}
@@ -276,12 +331,18 @@ export function EditPanel({
           </Field>
         </div>
 
+        <label className="mt-3 flex w-fit cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" role="switch" checked={showBirthDate}
+            onChange={(event) => onToggleBirthDate(event.target.checked)} />
+          {zh ? "显示出生年月" : "Show birth month"}
+        </label>
+
         {/* ID photo toggle + upload */}
         <div className="mt-4 border-t border-border pt-4">
           <label className="flex cursor-pointer items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-sm font-medium text-foreground">
               <ImageIcon className="h-4 w-4 text-muted-foreground" />
-              {lang === "zh" ? "显示证件照" : "ID Photo"}
+              {lang === "zh" ? "显示证件照" : "Show ID photo"}
             </span>
             <span className="relative inline-flex">
               <input
@@ -301,7 +362,7 @@ export function EditPanel({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={data.personal.photo || "/placeholder.svg"}
-                  alt="证件照预览"
+                  alt={zh ? "证件照预览" : "ID photo preview"}
                   className="h-16 w-[52px] shrink-0 rounded border border-border object-cover"
                 />
               ) : (
@@ -316,7 +377,7 @@ export function EditPanel({
                   className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  上传照片
+                  {zh ? "上传照片" : "Upload photo"}
                 </button>
                 {data.personal.photo && (
                   <button
@@ -325,7 +386,7 @@ export function EditPanel({
                     className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-destructive"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    移除
+                    {zh ? "移除" : "Remove"}
                   </button>
                 )}
                 <input
@@ -353,7 +414,7 @@ export function EditPanel({
       </div>
 
       {/* Self Introduction */}
-      <Accordion title={lang === "zh" ? "自我介绍" : "Self Introduction"} hidden={isHidden("intro")} action={rewriteAction("intro")}>
+      <Accordion {...sectionProps("intro")} action={rewriteAction("intro")}>
         <TextArea
           value={data.intro}
           rows={5}
@@ -363,10 +424,10 @@ export function EditPanel({
       </Accordion>
 
       {/* Education */}
-      <Accordion title={lang === "zh" ? "教育背景" : "Education"} hidden={isHidden("education")}>
+      <Accordion {...sectionProps("education")}>
         <div className="flex flex-col gap-3">
           {data.education.map((edu) => (
-            <EntryCard key={edu.id} title={edu.school || (lang === "zh" ? "新增院校" : "New School")} onDelete={() => removeFrom("education", edu.id)}>
+            <EntryCard lang={lang} key={edu.id} title={edu.school || (lang === "zh" ? "新增院校" : "New School")} onDelete={() => removeFrom("education", edu.id)}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label={lang === "zh" ? "学校" : "School"}>
                   <TextInput value={edu.school} onChange={(e) => patchIn("education", edu.id, { school: e.target.value })} />
@@ -377,12 +438,12 @@ export function EditPanel({
                 <Field label={lang === "zh" ? "学位" : "Degree"}>
                   <TextInput value={edu.degree} onChange={(e) => patchIn("education", edu.id, { degree: e.target.value })} />
                 </Field>
-                <Field label="GPA">
+                <Field label={RESUME_LABELS.gpa[lang]}>
                   <TextInput value={edu.gpa} onChange={(e) => patchIn("education", edu.id, { gpa: e.target.value })} />
                 </Field>
               </div>
-              <MonthRange value={edu} onChange={(v) => patchIn("education", edu.id, v)} />
-              <Field label={lang === "zh" ? "主修课程" : "Major Courses"}>
+              <MonthRange lang={lang} value={edu} onChange={(v) => patchIn("education", edu.id, v)} />
+              <Field label={RESUME_LABELS.courses[lang]}>
                 <TextArea value={edu.courses} rows={2} onChange={(e) => patchIn("education", edu.id, { courses: e.target.value })} />
               </Field>
             </EntryCard>
@@ -406,9 +467,7 @@ export function EditPanel({
 
       {/* Work */}
       <ExperienceSection
-        lang={lang}
-        title={lang === "zh" ? "工作经历" : "Work Experience"}
-        hidden={isHidden("work")}
+        {...sectionProps("work")}
         action={rewriteAction("work")}
         items={data.work}
         onAdd={() => addTo("work", { id: uid(), org: "", role: "", bullets: [""], ...emptyRange } as ExperienceItem)}
@@ -418,9 +477,7 @@ export function EditPanel({
 
       {/* Internship */}
       <ExperienceSection
-        lang={lang}
-        title={lang === "zh" ? "实习经历" : "Internship Experience"}
-        hidden={isHidden("internship")}
+        {...sectionProps("internship")}
         action={rewriteAction("internship")}
         items={data.internship}
         onAdd={() => addTo("internship", { id: uid(), org: "", role: "", bullets: [""], ...emptyRange } as ExperienceItem)}
@@ -429,10 +486,10 @@ export function EditPanel({
       />
 
       {/* Project */}
-      <Accordion title={lang === "zh" ? "项目经历" : "Project Experience"} hidden={isHidden("project")} action={rewriteAction("project")}>
+      <Accordion {...sectionProps("project")} action={rewriteAction("project")}>
         <div className="flex flex-col gap-3">
           {data.project.map((p) => (
-            <EntryCard key={p.id} title={p.name || (lang === "zh" ? "新增项目" : "New Project")} onDelete={() => removeFrom("project", p.id)}>
+            <EntryCard lang={lang} key={p.id} title={p.name || (lang === "zh" ? "新增项目" : "New Project")} onDelete={() => removeFrom("project", p.id)}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label={lang === "zh" ? "项目名称" : "Project Name"}>
                   <TextInput value={p.name} onChange={(e) => patchIn("project", p.id, { name: e.target.value })} />
@@ -441,11 +498,11 @@ export function EditPanel({
                   <TextInput value={p.role} onChange={(e) => patchIn("project", p.id, { role: e.target.value })} />
                 </Field>
               </div>
-              <MonthRange value={p} onChange={(v) => patchIn("project", p.id, v)} />
+              <MonthRange lang={lang} value={p} onChange={(v) => patchIn("project", p.id, v)} />
               <Field label={lang === "zh" ? "项目简介" : "Project Intro"}>
                 <TextArea value={p.intro} rows={2} onChange={(e) => patchIn("project", p.id, { intro: e.target.value })} />
               </Field>
-              <Field label={lang === "zh" ? "项目成果" : "Project Outcomes"}>
+              <Field label={RESUME_LABELS.projectOutcomes[lang]}>
                 <TextInput value={p.skills} onChange={(e) => patchIn("project", p.id, { skills: e.target.value })} />
               </Field>
             </EntryCard>
@@ -461,9 +518,7 @@ export function EditPanel({
 
       {/* Campus */}
       <ExperienceSection
-        lang={lang}
-        title={lang === "zh" ? "校园经历" : "Campus Experience"}
-        hidden={isHidden("campus")}
+        {...sectionProps("campus")}
         items={data.campus}
         orgLabel={lang === "zh" ? "部门/社团名称" : "Club / Activity Name"}
         onAdd={() => addTo("campus", { id: uid(), org: "", role: "", bullets: [""], ...emptyRange } as ExperienceItem)}
@@ -472,11 +527,10 @@ export function EditPanel({
       />
 
       {/* Skills */}
-      <Accordion title={lang === "zh" ? "专业技能" : "Professional Skills"} hidden={isHidden("skills")} action={rewriteAction("skills")}>
+      <Accordion {...sectionProps("skills")} action={rewriteAction("skills")}>
   <div className="flex flex-col gap-3">
     {data.skills.map((sk) => (
-      <EntryCard
-        key={sk.id}
+      <EntryCard lang={lang} key={sk.id}
         title={sk.name || (lang === "zh" ? "技能/证书" : "Skill / Cert")}
         onDelete={() => removeFrom("skills", sk.id)}
       >
@@ -509,10 +563,10 @@ export function EditPanel({
 </Accordion>
 
       {/* Awards */}
-      <Accordion title={lang === "zh" ? "荣誉奖项" : "Honors & Awards"} hidden={isHidden("awards")}>
+      <Accordion {...sectionProps("awards")}>
         <div className="flex flex-col gap-3">
           {data.awards.map((a) => (
-            <EntryCard key={a.id} title={a.name || (lang === "zh" ? "新增奖项" : "New Award")}
+            <EntryCard lang={lang} key={a.id} title={a.name || (lang === "zh" ? "新增奖项" : "New Award")}
               onDelete={() => removeFrom("awards", a.id)}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label={lang === "zh" ? "奖项名称" : "Award Name"}>
@@ -540,7 +594,7 @@ export function EditPanel({
       </Accordion>
 
       {/* Self Evaluation */}
-      <Accordion title={lang === "zh" ? "自我评价" : "Self Evaluation"} hidden={isHidden("evaluation")} action={rewriteAction("evaluation")}>
+      <Accordion {...sectionProps("evaluation")} action={rewriteAction("evaluation")}>
         <TextArea
           value={data.evaluation}
           rows={5}
@@ -555,6 +609,7 @@ export function EditPanel({
 function ExperienceSection({
   title,
   hidden,
+  titleSettings,
   items,
   orgLabel,
   action,
@@ -565,6 +620,7 @@ function ExperienceSection({
 }: {
   title: string
   hidden?: boolean
+  titleSettings: React.ReactNode
   items: ExperienceItem[]
   orgLabel?: string
   action?: React.ReactNode
@@ -575,10 +631,10 @@ function ExperienceSection({
 }) {
   const label = orgLabel ?? (lang === "zh" ? "公司" : "Company")
   return (
-    <Accordion title={title} hidden={hidden} action={action}>
+    <Accordion title={title} hidden={hidden} lang={lang} titleSettings={titleSettings} action={action}>
       <div className="flex flex-col gap-3">
         {items.map((it) => (
-          <EntryCard key={it.id} title={it.org || (lang === "zh" ? "新增经历" : "New Entry")}
+          <EntryCard lang={lang} key={it.id} title={it.org || (lang === "zh" ? "新增经历" : "New Entry")}
             onDelete={() => onDelete(it.id)}>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label={label}>
@@ -588,7 +644,7 @@ function ExperienceSection({
                 <TextInput value={it.role} onChange={(e) => onPatch(it.id, { role: e.target.value })} />
               </Field>
             </div>
-            <MonthRange value={it} onChange={(v) => onPatch(it.id, v)} />
+            <MonthRange lang={lang} value={it} onChange={(v) => onPatch(it.id, v)} />
             <Bullets bullets={it.bullets} onChange={(b) => onPatch(it.id, { bullets: b })} lang={lang} />
           </EntryCard>
         ))}
