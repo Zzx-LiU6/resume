@@ -170,120 +170,152 @@
 
 /* ---- A4 resume paper ---- */
 .resume-paper {
+  --paper: var(--theme-paper);
+  --ink: var(--theme-ink);
+  --subtle: var(--theme-subtle);
+  --accent: var(--theme-accent);
+  --line: var(--theme-line);
+  --tag-bg: var(--theme-tag-bg);
+  --tag-ink: var(--theme-tag-ink);
   width: 210mm;
   min-height: 297mm;
   background: var(--paper);
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .resume-scale {
   transform-origin: top center;
 }
 
-/* ---- Print: only the resume, pure A4 ---- */
 @media print {
   @page {
-    size: A4;
-    margin: 12mm;
+    size: A4 portrait;
+    margin: 10mm;
   }
+
   html,
-  body {
-    background: #ffffff !important;
+  body,
+  .resume-workspace {
+    background: white;
   }
-  .no-print {
-    display: none !important;
-  }
-  .print-region {
-    position: static !important;
-    display: block !important;
-    overflow: visible !important;
-    height: auto !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    background: #ffffff !important;
-  }
-  .resume-paper {
-    width: 100% !important;
-    min-height: auto !important;
-    box-shadow: none !important;
-    transform: none !important;
-    margin: 0 !important;
-  }
-  .resume-scale {
-    transform: none !important;
-    width: 100% !important;
-  }
-  .resume-section {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-  .resume-entry {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-}
-/* ===== 打印样式：只显示简历预览区 ===== */
-@media print {
-  /* 隐藏所有非打印元素 */
+
   .no-print {
     display: none !important;
   }
 
-  /* 隐藏 JD 输入框区域（如果有独立类名） */
-  .jd-input-container {
-    display: none !important;
+  .resume-workspace,
+  .resume-workspace > main,
+  .print-region,
+  .resume-preview-frame {
+    display: block;
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    height: auto;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
   }
 
-  /* 隐藏工具栏 */
-  header.no-print {
-    display: none !important;
-  }
-
-  /* 隐藏页脚、时间、网站名等 */
-  footer,
-  .print-footer,
-  .timestamp {
-    display: none !important;
-  }
-
-  /* 确保简历预览区占满整页 */
-  .print-region {
-    display: block !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    overflow: visible !important;
-  }
-
-  /* 重置打印边距 */
-  @page {
-    margin: 0.5cm;
-  }
-
-  /* 确保 resume-paper 在打印时完整显示 */
-  #resume-preview,
   .resume-paper {
-    width: 100% !important;
-    min-height: auto !important;
-    box-shadow: none !important;
-    transform: none !important;
-    margin: 0 auto !important;
-    background: white !important;
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    --subtle: #4b5563;
   }
 
-  /* 强制背景色和文字颜色为黑白打印友好 */
-  * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+  .resume-paper[data-resume-theme="dark"] {
+    --paper: #ffffff;
+    --ink: #172033;
+    --subtle: #475569;
+    --accent: #075985;
+    --line: #64748b;
+    --tag-bg: #eff6fc;
+    --tag-ink: #1e3a58;
   }
 
-  /* 隐藏所有滚动条 */
-  ::-webkit-scrollbar {
-    display: none;
+  .resume-paper[data-resume-theme="sky"] {
+    --accent: #0369a1;
   }
 
-  /* 隐藏任何额外的调试信息 */
-  .debug-info {
-    display: none !important;
+  .resume-paper[data-resume-theme="mint"] {
+    --accent: #0f766e;
+  }
+
+  /* Keep the columns on every fragment while letting each column flow vertically. */
+  .resume-paper[data-resume-layout="split"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resume-paper[data-resume-layout="split"]:has(> .resume-sidebar) {
+    grid-template-columns: 55mm minmax(0, 1fr);
+  }
+
+  .resume-paper .resume-sidebar {
+    width: auto;
+    padding: 4mm 5mm;
+  }
+
+  .resume-paper .resume-content {
+    padding: 4mm 0 0 6mm;
+  }
+
+  .resume-paper[data-resume-layout="split"]:not(:has(> .resume-sidebar)) .resume-content {
+    padding-inline-start: 0;
+  }
+
+  .resume-sidebar,
+  .resume-sections,
+  .resume-entry-list,
+  .resume-bullets {
+    display: block;
+  }
+
+  .resume-sidebar > * + * {
+    margin-top: 0.65em;
+  }
+
+  .resume-section + .resume-section {
+    margin-top: 0.85em;
+  }
+
+  .resume-entry + .resume-entry {
+    margin-top: 0.45em;
+  }
+
+  .resume-entry-skill {
+    display: inline-block;
+    vertical-align: top;
+    margin: 0 0.35em 0.25em 0;
+  }
+
+  .resume-bullets > li {
+    display: block;
+    padding-inline-start: 1em;
+    text-indent: -1em;
+  }
+
+  .resume-bullets > li > :first-child {
+    margin-inline-end: 0.35em;
+  }
+
+  .resume-section-title,
+  .resume-entry-head {
+    break-after: avoid;
+  }
+
+  .resume-entry[data-compact],
+  .resume-paper img {
+    break-inside: avoid;
+  }
+
+  .resume-section p,
+  .resume-bullets > li {
+    orphans: 2;
+    widows: 2;
   }
 }
