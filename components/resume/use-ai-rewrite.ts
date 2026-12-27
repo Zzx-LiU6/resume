@@ -3,19 +3,27 @@
 import { useEffect, useRef, useState } from "react"
 import {
   AI_ERRORS, AI_VERSION, CLIENT_TIMEOUT_MS, MAX_REQUEST_BYTES, parseResponse, record, validRequest,
-  type AiError, type AiRequest,
+  type AiError, type AiRequest, type AiTarget,
 } from "@/lib/ai-contract"
-import { applyEdits, collectTargets, prepareEdits, type AiEdit } from "@/lib/ai-edits"
+import { applyEdits, collectTargets, prepareEdits, type AiEdit, type AiSection } from "@/lib/ai-edits"
 import type { ResumeDraft } from "./use-resume-draft"
 
-const REWRITE_URL = "https://rewrite-psi.vercel.app/api/rewrite"
+import { resolveRewriteUrl } from "@/lib/rewrite-url"
+import type { SectionType } from "@/lib/resume-types"
+
+const rewriteUrl = resolveRewriteUrl(process.env.NEXT_PUBLIC_CVFLOW_REWRITE_URL)
 
 export type AiNotice =
-  | { kind: AiError | "offline" | "invalidated" | "no_targets" | "no_changes" }
-  | { kind: "applied" | "undone"; count: number; skipped: number }
+  | { kind: AiError | "offline" | "invalidated" | "no_targets" | "no_changes" | "configuration" }
+  | { kind: "applied" | "undone"; count: number; skipped: number; hidden?: number }
 
-type Phase = { kind: "idle" | "loading" } | { kind: "preview"; edits: AiEdit[] }
-type Run = { controller: AbortController; timeout: number; isCurrentDocument: () => boolean }
+type Scope = { mode: AiRequest["mode"]; section?: AiSection }
+type Phase = { kind: "idle" } | ({ kind: "loading" } & Scope)
+  | ({ kind: "preview"; edits: AiEdit[]; excluded: SectionType[] } & Scope)
+type Run = {
+  controller: AbortController; timeout: number; isCurrentDocument: () => boolean;
+  targets: AiTarget[]; excluded: Set<SectionType>;
+}
 
 function responseError(status: number, body: unknown): AiError {
   if (status === 401 || status === 403) return "denied"
@@ -67,15 +75,26 @@ export function useAiRewrite(draft: ResumeDraft) {
     setUndoRecord(null)
   }
 
-  const start = async (inputJD: string) => {
+  const excludeSection = (section: SectionType) => {
+    const run = active.current
+    if (!run?.targets.some((target) => target.section === section)) return
+    run.excluded.add(section)
+    setPhase((current) => current.kind === "preview" ? { ...current, excluded: [...run.excluded] } : current)
+  }
+
+  const start = async (inputJD: string, section?: AiSection) => {
     if (active.current || !draft.isCurrentDocument() || draft.status.kind === "loading") return
     const snapshot = draft.currentSnapshot()
-    const targets = collectTargets(snapshot.data)
+    const targets = collectTargets(snapshot.data, snapshot.sections, section)
     if (!targets.length) {
       setNotice({ kind: "no_targets" })
       return
     }
 
+    if (!rewriteUrl) {
+      setNotice({ kind: "configuration" })
+      return
+    }
     const jd = inputJD.trim()
     const request: AiRequest = {
       version: AI_VERSION,
@@ -97,14 +116,19 @@ export function useAiRewrite(draft: ResumeDraft) {
         if (active.current === run) end({ kind: "timeout" })
       }, CLIENT_TIMEOUT_MS),
       isCurrentDocument: draft.isCurrentDocument,
+      targets,
+      excluded: new Set(),
     }
     active.current = run
-    setPhase({ kind: "loading" })
+    const scope = { mode: request.mode, section }
+    setPhase({ kind: "loading", ...scope })
     setNotice(null)
 
     try {
-      const response = await fetch(REWRITE_URL, {
+      const response = await fetch(rewriteUrl, {
         method: "POST",
+        redirect: "error",
+        credentials: "omit",
         headers: { "Content-Type": "application/json" },
         body,
         signal: run.controller.signal,
@@ -126,7 +150,7 @@ export function useAiRewrite(draft: ResumeDraft) {
       const changes = parseResponse(payload, request)
       if (!changes) return end({ kind: "invalid_response" })
       if (!changes.length) return end({ kind: "no_changes" })
-      setPhase({ kind: "preview", edits: prepareEdits(targets, changes) })
+      setPhase({ kind: "preview", edits: prepareEdits(targets, changes), excluded: [...run.excluded], ...scope })
     } catch {
       if (active.current === run) end({ kind: run.isCurrentDocument() ? "offline" : "invalidated" })
     } finally {
@@ -141,9 +165,12 @@ export function useAiRewrite(draft: ResumeDraft) {
     // Consume this result before updating the single R1B draft snapshot.
     end(null)
     draft.edit((current) => {
-      const result = applyEdits(current.data, phase.edits)
+      const hidden = phase.edits.filter(({ before }) =>
+        run.excluded.has(before.section) || !current.sections.some((item) => item.type === before.section && item.visible),
+      )
+      const result = applyEdits(current.data, phase.edits, false, hidden.map(({ before }) => before.section))
       if (result.applied.length) setUndoRecord({ revision: draft.revision, edits: result.applied })
-      setNotice({ kind: "applied", count: result.applied.length, skipped: result.skipped })
+      setNotice({ kind: "applied", count: result.applied.length, skipped: result.skipped - hidden.length, hidden: hidden.length })
       return result.data === current.data ? current : { ...current, data: result.data }
     })
   }
@@ -159,5 +186,5 @@ export function useAiRewrite(draft: ResumeDraft) {
     })
   }
 
-  return { phase, notice, canUndo, start, confirm, undo, invalidate, cancel: () => end({ kind: "cancelled" }) }
+  return { phase, notice, canUndo, start, confirm, undo, invalidate, excludeSection, cancel: () => end({ kind: "cancelled" }) }
 }
