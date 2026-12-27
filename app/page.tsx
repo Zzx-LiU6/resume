@@ -92,7 +92,7 @@ export default function Page() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/40" inert={draft.status.kind === "loading"}>
+    <div className="resume-workspace min-h-screen bg-muted/40" inert={draft.status.kind === "loading"}>
       <Toolbar
         layout={layout}
         onLayoutChange={(value) => setField("layout", value)}
@@ -146,7 +146,7 @@ export default function Page() {
 
         {/* 预览区 */}
         <section className="print-region w-full overflow-x-auto">
-          <div className="mx-auto" style={{ width: '794px' }}>
+          <div className="resume-preview-frame mx-auto w-[794px]">
             <ResumePreview
               content={content}
               theme={theme}
