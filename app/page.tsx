@@ -12,6 +12,8 @@ import type { DraftState } from "@/lib/resume-draft"
 import { projectResume } from "@/lib/resume-display"
 import {
   DEFAULT_SECTION_TITLE,
+  effectiveSectionColumn,
+  type SectionColumn,
   type ResumeData,
   type SectionTitleSettings,
   type SectionType,
@@ -71,6 +73,16 @@ export default function Page() {
         : section),
     }))
 
+  const setSectionColumn = (type: SectionType, column: SectionColumn) =>
+    draft.edit((current) => {
+      const section = current.sections.find((item) => item.type === type)
+      if (current.layout !== "split" || !section || effectiveSectionColumn(section) === column) return current
+      return {
+        ...current,
+        sections: current.sections.map((item) => item === section ? { ...item, column } : item),
+      }
+    })
+
   const resetDocumentSession = () => {
     ai.invalidate()
     setJd("")
@@ -128,6 +140,8 @@ export default function Page() {
               data={data}
               setData={setData}
               sections={sections}
+              canPlaceSections={layout === "split"}
+              onChangeColumn={setSectionColumn}
               lang={lang}
               showPhoto={showPhoto}
               onTogglePhoto={(value) => setField("showPhoto", value)}

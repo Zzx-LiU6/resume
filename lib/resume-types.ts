@@ -236,10 +236,17 @@ export interface ResumeData {
   skills: SkillItem[]
 }
 
+export type SectionColumn = "left" | "right"
+
 export interface SectionMeta {
   type: SectionType
   visible: boolean
   title?: SectionTitleSettings
+  column?: SectionColumn
+}
+
+export function effectiveSectionColumn(section: SectionMeta): SectionColumn {
+  return section.column ?? "right"
 }
 
 export interface SectionTitleSettings {

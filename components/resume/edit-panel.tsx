@@ -10,6 +10,7 @@ import {
   type Lang,
   type ProjectItem,
   type ResumeData,
+  type SectionColumn,
   type SectionMeta,
   type SectionType,
   type SectionTitleSettings,
@@ -171,6 +172,8 @@ export function EditPanel({
   data,
   setData,
   sections,
+  canPlaceSections,
+  onChangeColumn,
   lang,
   showPhoto,
   onTogglePhoto,
@@ -185,6 +188,8 @@ export function EditPanel({
   data: ResumeData
   setData: SetData
   sections: SectionMeta[]
+  canPlaceSections: boolean
+  onChangeColumn: (type: SectionType, column: SectionColumn) => void
   lang: Lang
   showPhoto: boolean
   onTogglePhoto: (v: boolean) => void
@@ -410,7 +415,14 @@ export function EditPanel({
         <p className="mb-4 text-xs text-muted-foreground">
           {lang === "zh" ? "拖动排序，点击眼睛图标显示 / 隐藏" : "Drag to reorder, click eye icon to show/hide"}
         </p>
-        <SectionManager sections={sections} lang={lang} onReorder={onReorder} onToggle={onToggle} />
+        <SectionManager
+          sections={sections}
+          lang={lang}
+          canPlaceSections={canPlaceSections}
+          onChangeColumn={onChangeColumn}
+          onReorder={onReorder}
+          onToggle={onToggle}
+        />
       </div>
 
       {/* Self Introduction */}
