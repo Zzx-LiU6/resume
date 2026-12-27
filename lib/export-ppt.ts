@@ -1,4 +1,5 @@
 import PptxGenJS from "pptxgenjs"
+import { resumeExportFilename } from "./resume-export-filename"
 import type { ResumeDisplay } from "./resume-display"
 import type { Lang, ResumeTheme } from "./resume-types"
 
@@ -118,9 +119,9 @@ export async function exportToPPT(
       y += 0.4
     }
 
-    await pptx.writeFile({ fileName: lang === "zh" ? "我的简历.pptx" : "My Resume.pptx" })
-  } catch (error) {
-    console.error("PPTX export failed", error)
+    await pptx.writeFile({ fileName: resumeExportFilename(personal.fullName, "pptx") })
+  } catch {
+    console.error("PPTX export failed")
     alert(lang === "zh"
       ? "导出 PPT 失败，请重试。如果持续失败，请尝试使用 PDF 导出。"
       : "PPT export failed. Try again or export as PDF.")

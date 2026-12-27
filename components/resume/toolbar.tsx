@@ -57,7 +57,7 @@ export function Toolbar({
             <FileText className="h-4 w-4" />
           </div>
           <div className="leading-tight">
-            <h1 className="text-sm font-semibold text-foreground">{APP_TITLE[lang]}</h1>
+            <h1 className="text-sm font-semibold text-foreground">{APP_TITLE}</h1>
           </div>
         </div>
 

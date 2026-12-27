@@ -2,7 +2,7 @@ import type { DraftState } from "./resume-draft"
 import {
   type DateRange, type Lang, type SectionMeta, type SectionType,
   DEFAULT_SECTION_TITLE, MONTH_PATTERN, RESUME_LABELS, sectionTitle,
-} from "./resume-types"
+} from "./resume-types.ts"
 
 const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -26,6 +26,19 @@ export function displaySectionTitle(section: SectionMeta, lang: Lang): string | 
 // Keep interior line breaks and paragraph gaps. Only the display copy is trimmed.
 const displayText = (value: string) => value.replace(/\r\n?/g, "\n").trim()
 const labelValue = (label: string, value: string) => value ? `${label}: ${value}` : ""
+
+// Recognize a plain ASCII dot-atom and DNS domain without interpreting URI data.
+function displayEmail(value: string) {
+  const text = displayText(value)
+  const match = /^mailto:([^@]+)@([^@]+)$/i.exec(text)
+  if (!match) return text
+
+  const [, local, domain] = match
+  const plainLocal = /^[-a-z0-9_+!$'*]+(?:\.[-a-z0-9_+!$'*]+)*$/i
+  const dnsDomain = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i
+  return text.length - "mailto:".length <= 254 && local.length <= 64 &&
+    plainLocal.test(local) && dnsDomain.test(domain) ? text.slice("mailto:".length) : text
+}
 
 type DisplayEntry = {
   id: string
@@ -60,7 +73,7 @@ export function projectResume({ data, sections, lang, showPhoto, showBirthDate }
       { type: "gender", text: displayText(p.gender) },
       { type: "birthMonth", text: labelValue(labels.birthMonth[lang], birthMonth) },
       { type: "phone", text: displayText(p.phone) },
-      { type: "email", text: displayText(p.email) },
+      { type: "email", text: displayEmail(p.email) },
       { type: "city", text: displayText(p.city) },
     ] as const).filter(({ text }) => text),
   }

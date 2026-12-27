@@ -11,7 +11,6 @@ import { Toolbar } from "@/components/resume/toolbar"
 import type { DraftState } from "@/lib/resume-draft"
 import { projectResume } from "@/lib/resume-display"
 import {
-  APP_TITLE,
   DEFAULT_SECTION_TITLE,
   type ResumeData,
   type SectionTitleSettings,
@@ -31,7 +30,6 @@ export default function Page() {
 
   useEffect(() => {
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en"
-    document.title = APP_TITLE[lang]
   }, [lang])
 
   const setField = <K extends keyof DraftState>(key: K, value: DraftState[K]) =>

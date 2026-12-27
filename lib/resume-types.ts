@@ -9,7 +9,7 @@ export type ThemeId =
   | "minimal"
 
 export type Lang = "zh" | "en"
-export const APP_TITLE = { zh: "通用简历生成器", en: "Resume Builder" }
+export const APP_TITLE = "CVFlow"
 
 export type SectionType =
   | "intro"
@@ -35,6 +35,8 @@ export interface ResumeTheme {
     ink: string
     subtle: string
     accent: string
+    /** Text accent when the decorative accent has insufficient contrast. */
+    accentText?: string
     line: string
     tagBg: string
     tagInk: string
@@ -50,7 +52,7 @@ export const THEMES: ResumeTheme[] = [
     vars: {
       paper: "#ffffff",
       ink: "#111827",
-      subtle: "#6b7280",
+      subtle: "#626978",
       accent: "#111827",
       line: "#111827",
       tagBg: "#f3f4f6",
@@ -65,7 +67,7 @@ export const THEMES: ResumeTheme[] = [
     vars: {
       paper: "#ffffff",
       ink: "#0f172a",
-      subtle: "#64748b",
+      subtle: "#58677e",
       accent: "#1d4ed8",
       line: "#1d4ed8",
       tagBg: "#eff6ff",
@@ -80,7 +82,7 @@ export const THEMES: ResumeTheme[] = [
     vars: {
       paper: "#ffffff",
       ink: "#374151",
-      subtle: "#9ca3af",
+      subtle: "#5e6572",
       accent: "#4b5563",
       line: "#9ca3af",
       tagBg: "#f4f4f5",
@@ -110,8 +112,9 @@ export const THEMES: ResumeTheme[] = [
     vars: {
       paper: "#ffffff",
       ink: "#134e4a",
-      subtle: "#5f8b86",
+      subtle: "#456b66",
       accent: "#0d9488",
+      accentText: "#0f766e",
       line: "#0d9488",
       tagBg: "#ecfdf5",
       tagInk: "#0f766e",
@@ -125,7 +128,7 @@ export const THEMES: ResumeTheme[] = [
     vars: {
       paper: "#faf6f1",
       ink: "#3f2d1e",
-      subtle: "#8a7360",
+      subtle: "#705942",
       accent: "#7c5230",
       line: "#c8a888",
       tagBg: "#f1e7db",
@@ -140,8 +143,9 @@ export const THEMES: ResumeTheme[] = [
     vars: {
       paper: "#f8fbfe",
       ink: "#0c344b",
-      subtle: "#5b7d92",
+      subtle: "#48677c",
       accent: "#0284c7",
+      accentText: "#0369a1",
       line: "#7dd3fc",
       tagBg: "#e0f2fe",
       tagInk: "#075985",
@@ -155,7 +159,7 @@ export const THEMES: ResumeTheme[] = [
     vars: {
       paper: "#ffffff",
       ink: "#1f2937",
-      subtle: "#9ca3af",
+      subtle: "#626a78",
       accent: "#374151",
       line: "#e5e7eb",
       tagBg: "#f9fafb",
