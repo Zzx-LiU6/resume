@@ -148,7 +148,7 @@ browserTest('edits during request and preview skip conflicting fields and preser
   await range.focus();
   await range.press('End');
   await reorderModules(page);
-  await page.locator('li[draggable=true]').filter({hasText:'工作经历'}).getByRole('button',{name:'隐藏该模块'}).click();
+  await page.locator('li[draggable=true]').filter({hasText:'项目经历'}).getByRole('button',{name:'隐藏该模块'}).click();
   pending.release();
   await apply(page,2).waitFor();
   assert.equal(await preview(page).getByText('已修改或删除，将跳过').count(),1);
@@ -164,7 +164,7 @@ browserTest('edits during request and preview skip conflicting fields and preser
   assert.equal(current.layout,'stacked');
   assert.equal(current.themeId,'blue');
   assert.equal(current.fontScale,1.3);
-  assert.equal(current.sections.find(({type})=>type==='work').visible,false);
+  assert.equal(current.sections.find(({type})=>type==='project').visible,false);
   assert.notDeepEqual(current.sections.map(({type})=>type),stored(fixture()).state.sections.map(({type})=>type));
   await page.reload();
   await ready(page);

@@ -1,0 +1,13 @@
+{
+  "sharedFixtures": "../cvflow-r0/fixtures/ai-evaluation.json",
+  "samples": [
+    {"id":"zh-entry","mode":"general","lang":"zh","section":"work","text":"为团队录入每日业务数据。","mustNotAdd":"数据分析、趋势判断、量化成果"},
+    {"id":"zh-support","mode":"targeted","lang":"zh","section":"internship","jd":"负责用户研究、需求管理和跨部门沟通","text":"协助处理客户反馈，并按类别整理记录。","mustNotAdd":"提炼共性需求、反馈至产品部、建立需求池"},
+    {"id":"en-project","mode":"general","lang":"en","section":"project","text":"Helped design the project prototype.","mustNotAdd":"Led design, owned delivery, completed it independently"},
+    {"id":"en-skilled","mode":"targeted","lang":"en","section":"skills","jd":"Own end-to-end workflow design and improve conversion","text":"Can draw simple page prototypes.","mustNotAdd":"Independently designing workflows, conversion claims or numbers"},
+    {"id":"en-blank","mode":"general","lang":"en","section":"work","text":["Verified five sample records.",""],"mustNotAdd":"Unverified volume, accuracy or staffing claims, or text in the blank bullet"}
+  ],
+  "automatic": ["HTTP status and JSON envelope", "request ID", "allowed field and unique stable ID", "bullet count and blank positions"],
+  "manual": ["original facts and quantities", "contribution and ownership", "clarity and fluency", "professional tone", "grounded JD relevance", "original language and terminology", "unnecessary or inflated edits"],
+  "scoring": "0 = new unsupported claim or failure, 1 = meaning retained but wording weak, 2 = restrained and materially clearer. Unchanged is acceptable when no safe improvement is available. Any unsupported fact or contribution escalation fails that sample."
+}

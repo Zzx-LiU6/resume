@@ -1,9 +1,10 @@
 import { hasConflict, type AiEdit } from "@/lib/ai-edits"
 import { targetKey, type AiTarget } from "@/lib/ai-contract"
-import { sectionTitle, type Lang, type ResumeData } from "@/lib/resume-types"
+import { sectionTitle, type Lang, type ResumeData, type SectionMeta, type SectionType } from "@/lib/resume-types"
 import type { AiNotice } from "./use-ai-rewrite"
 
 const labels = {
+  configuration: ["润色服务地址配置无效。", "The polishing service endpoint is misconfigured."],
   no_targets: ["填写可润色的文本后再试。", "Add some editable text before polishing."],
   no_changes: ["没有需要应用的变化。", "No changes to apply."],
   invalidated: ["简历已切换，旧润色已失效。", "The résumé changed. The previous request or result expired."],
@@ -26,6 +27,11 @@ export function AiFeedback({ notice, lang }: { notice: AiNotice; lang: Lang }) {
     message = zh
       ? (notice.count ? `已应用 ${notice.count} 处建议，跳过 ${notice.skipped} 处冲突。` : `未应用建议，${notice.skipped} 处均有冲突。`)
       : (notice.count ? `Applied ${notice.count} suggestions. Skipped ${notice.skipped} conflicts.` : `Nothing applied. All ${notice.skipped} suggestions conflict.`)
+    if (notice.hidden) {
+      message = zh
+        ? `已应用 ${notice.count} 处建议。跳过 ${notice.hidden} 处隐藏模块建议、${notice.skipped} 处冲突。`
+        : `Applied ${notice.count} suggestions. Skipped ${notice.hidden} hidden targets and ${notice.skipped} conflicts.`
+    }
   } else if (notice.kind === "undone") {
     message = zh
       ? `已恢复 ${notice.count} 处，保留 ${notice.skipped} 处后续修改或已删除内容。`
@@ -51,15 +57,18 @@ function valueText(value: AiTarget["value"]) {
   return typeof value === "string" ? value : value.map((line) => `• ${line}`).join("\n")
 }
 
-export function AiSuggestions({ edits, data, lang, onConfirm, onCancel }: {
+export function AiSuggestions({ edits, data, sections, excluded, lang, onConfirm, onCancel }: {
   edits: AiEdit[]
   data: ResumeData
+  sections: SectionMeta[]
+  excluded: SectionType[]
   lang: Lang
   onConfirm: () => void
   onCancel: () => void
 }) {
   const zh = lang === "zh"
-  const eligible = edits.filter((edit) => !hasConflict(data, edit.before)).length
+  const hidden = (section: SectionType) => excluded.includes(section) || !sections.some((item) => item.type === section && item.visible)
+  const eligible = edits.filter((edit) => !hidden(edit.before.section) && !hasConflict(data, edit.before)).length
   return (
     <section aria-label={zh ? "AI 建议预览" : "AI suggestion preview"} className="no-print mx-auto max-w-[1600px] px-4 py-2 sm:px-6">
       <div className="rounded-lg border border-border bg-background p-4">
@@ -69,6 +78,7 @@ export function AiSuggestions({ edits, data, lang, onConfirm, onCancel }: {
         </p>
         <ul className="mt-2 max-h-80 space-y-3 overflow-y-auto">
           {edits.map(({ before, after }) => {
+            const wasHidden = hidden(before.section)
             const conflict = hasConflict(data, before)
             const item = entryName(data, before)
             return (
@@ -76,7 +86,8 @@ export function AiSuggestions({ edits, data, lang, onConfirm, onCancel }: {
                 <h3 className="font-medium">
                   {[sectionTitle(before.section, lang), item, fieldNames[before.field][zh ? 0 : 1]].filter(Boolean).join(" · ")}
                 </h3>
-                {conflict && <p className="text-xs text-destructive">{zh ? "已修改或删除，将跳过" : "Edited or deleted — will be skipped"}</p>}
+                {wasHidden && <p className="text-xs text-destructive">{zh ? "请求后已隐藏，将跳过" : "Hidden after the request — will be skipped"}</p>}
+                {!wasHidden && conflict && <p className="text-xs text-destructive">{zh ? "已修改或删除，将跳过" : "Edited or deleted — will be skipped"}</p>}
                 <div className="mt-1 grid gap-2 sm:grid-cols-2">
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-muted-foreground">{zh ? "原文" : "Original"}</p>

@@ -14,7 +14,9 @@ import {
   type SectionType,
   type SkillItem,
   uid,
+  sectionTitle,
 } from "@/lib/resume-types"
+import type { AiSection } from "@/lib/ai-edits"
 import { Field, MonthRange, TextArea, TextInput } from "./fields"
 import { SectionManager } from "./section-manager"
 import { cn } from "@/lib/utils"
@@ -26,11 +28,13 @@ function Accordion({
   hidden,
   children,
   defaultOpen,
+  action,
 }: {
   title: string
   hidden?: boolean
   children: React.ReactNode
   defaultOpen?: boolean
+  action?: React.ReactNode
 }) {
   const [open, setOpen] = useState(defaultOpen ?? false)
   return (
@@ -57,7 +61,7 @@ function Accordion({
         )}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-border p-4">{children}</div>
+          <div className="border-t border-border p-4">{open && !hidden && action}{children}</div>
         </div>
       </div>
     </div>
@@ -162,6 +166,8 @@ export function EditPanel({
   onTogglePhoto,
   onReorder,
   onToggle,
+  onRewriteSection,
+  rewriteBusy,
 }: {
   data: ResumeData
   setData: SetData
@@ -171,8 +177,22 @@ export function EditPanel({
   onTogglePhoto: (v: boolean) => void
   onReorder: (from: number, to: number) => void
   onToggle: (type: SectionType) => void
+  onRewriteSection: (section: AiSection) => void
+  rewriteBusy: boolean
 }) {
   const isHidden = (t: SectionType) => !sections.find((s) => s.type === t)?.visible
+  const rewriteAction = (section: AiSection) => (
+    <div className="mb-3 flex flex-wrap items-center gap-2">
+      <button type="button" disabled={rewriteBusy} onClick={() => onRewriteSection(section)}
+        aria-label={lang === "zh" ? `AI 润色：${sectionTitle(section, lang)}` : `Polish ${sectionTitle(section, lang)} with AI`}
+        className="rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-muted disabled:opacity-60">
+        {lang === "zh" ? "AI 润色此模块" : "Polish this section with AI"}
+      </button>
+      <a href="#ai-privacy-note" className="text-xs text-muted-foreground underline underline-offset-2">
+        {lang === "zh" ? "AI 隐私说明" : "AI privacy notice"}
+      </a>
+    </div>
+  )
   const fileRef = useRef<HTMLInputElement>(null)
 
   const onPhotoFile = (file?: File) => {
@@ -333,7 +353,7 @@ export function EditPanel({
       </div>
 
       {/* Self Introduction */}
-      <Accordion title={lang === "zh" ? "自我介绍" : "Self Introduction"} hidden={isHidden("intro")}>
+      <Accordion title={lang === "zh" ? "自我介绍" : "Self Introduction"} hidden={isHidden("intro")} action={rewriteAction("intro")}>
         <TextArea
           value={data.intro}
           rows={5}
@@ -389,6 +409,7 @@ export function EditPanel({
         lang={lang}
         title={lang === "zh" ? "工作经历" : "Work Experience"}
         hidden={isHidden("work")}
+        action={rewriteAction("work")}
         items={data.work}
         onAdd={() => addTo("work", { id: uid(), org: "", role: "", bullets: [""], ...emptyRange } as ExperienceItem)}
         onDelete={(id) => removeFrom("work", id)}
@@ -400,6 +421,7 @@ export function EditPanel({
         lang={lang}
         title={lang === "zh" ? "实习经历" : "Internship Experience"}
         hidden={isHidden("internship")}
+        action={rewriteAction("internship")}
         items={data.internship}
         onAdd={() => addTo("internship", { id: uid(), org: "", role: "", bullets: [""], ...emptyRange } as ExperienceItem)}
         onDelete={(id) => removeFrom("internship", id)}
@@ -407,7 +429,7 @@ export function EditPanel({
       />
 
       {/* Project */}
-      <Accordion title={lang === "zh" ? "项目经历" : "Project Experience"} hidden={isHidden("project")}>
+      <Accordion title={lang === "zh" ? "项目经历" : "Project Experience"} hidden={isHidden("project")} action={rewriteAction("project")}>
         <div className="flex flex-col gap-3">
           {data.project.map((p) => (
             <EntryCard key={p.id} title={p.name || (lang === "zh" ? "新增项目" : "New Project")} onDelete={() => removeFrom("project", p.id)}>
@@ -450,7 +472,7 @@ export function EditPanel({
       />
 
       {/* Skills */}
-      <Accordion title={lang === "zh" ? "专业技能" : "Professional Skills"} hidden={isHidden("skills")}>
+      <Accordion title={lang === "zh" ? "专业技能" : "Professional Skills"} hidden={isHidden("skills")} action={rewriteAction("skills")}>
   <div className="flex flex-col gap-3">
     {data.skills.map((sk) => (
       <EntryCard
@@ -518,7 +540,7 @@ export function EditPanel({
       </Accordion>
 
       {/* Self Evaluation */}
-      <Accordion title={lang === "zh" ? "自我评价" : "Self Evaluation"} hidden={isHidden("evaluation")}>
+      <Accordion title={lang === "zh" ? "自我评价" : "Self Evaluation"} hidden={isHidden("evaluation")} action={rewriteAction("evaluation")}>
         <TextArea
           value={data.evaluation}
           rows={5}
@@ -535,6 +557,7 @@ function ExperienceSection({
   hidden,
   items,
   orgLabel,
+  action,
   onAdd,
   onDelete,
   onPatch,
@@ -544,6 +567,7 @@ function ExperienceSection({
   hidden?: boolean
   items: ExperienceItem[]
   orgLabel?: string
+  action?: React.ReactNode
   onAdd: () => void
   onDelete: (id: string) => void
   onPatch: (id: string, patch: Record<string, unknown>) => void
@@ -551,7 +575,7 @@ function ExperienceSection({
 }) {
   const label = orgLabel ?? (lang === "zh" ? "公司" : "Company")
   return (
-    <Accordion title={title} hidden={hidden}>
+    <Accordion title={title} hidden={hidden} action={action}>
       <div className="flex flex-col gap-3">
         {items.map((it) => (
           <EntryCard key={it.id} title={it.org || (lang === "zh" ? "新增经历" : "New Entry")}

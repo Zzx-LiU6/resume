@@ -14,7 +14,7 @@ import {
   type SectionType,
   THEMES,
 } from "@/lib/resume-types"
-import { ChevronDown, ChevronRight } from "lucide-react"
+import { AiRequestSettings } from "@/components/resume/ai-request-settings"
 
 export default function Page() {
   const draft = useResumeDraft()
@@ -30,7 +30,7 @@ export default function Page() {
     })
 
   const [jd, setJd] = useState("")
-  const [jdExpanded, setJdExpanded] = useState(false)
+  const [jdSession, setJdSession] = useState(0)
 
   const theme = useMemo(() => THEMES.find((t) => t.id === themeId) ?? THEMES[0], [themeId])
 
@@ -42,18 +42,20 @@ export default function Page() {
       return { ...current, sections: next }
     })
 
-  const toggle = (type: SectionType) =>
+  const toggle = (type: SectionType) => {
+    if (draft.currentSnapshot().sections.some((item) => item.type === type && item.visible)) ai.excludeSection(type)
     draft.edit((current) => ({
       ...current,
       sections: current.sections.map((section) =>
         section.type === type ? { ...section, visible: !section.visible } : section,
       ),
     }))
+  }
 
   const resetDocumentSession = () => {
     ai.invalidate()
     setJd("")
-    setJdExpanded(false)
+    setJdSession((session) => session + 1)
   }
 
   // 导出 PDF
@@ -89,46 +91,12 @@ export default function Page() {
         onCancelRewrite={ai.cancel}
       />
 
-      {/* JD 输入框（可折叠） */}
-      <div className="jd-input-container mx-auto max-w-[1600px] px-4 py-2 sm:px-6">
-        <div className="rounded-lg border border-border bg-background p-2">
-          <button
-            type="button"
-            onClick={() => setJdExpanded(!jdExpanded)}
-            className="flex w-full items-center gap-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
-          >
-            {jdExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-            🎯 JD 定向润色
-            {jd.trim() && (
-              <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                {jd.length > 20 ? jd.slice(0, 20) + "..." : jd}
-              </span>
-            )}
-            <span className="ml-auto text-xs text-muted-foreground">
-              {jdExpanded ? "点击收起" : "点击展开"}
-            </span>
-          </button>
-
-          {jdExpanded && (
-            <div className="mt-2">
-              <textarea
-                id="jd-input"
-                placeholder="粘贴目标岗位的职责描述（选填）。填写后，AI 会针对该岗位定向润色简历。"
-                value={jd}
-                onChange={(e) => setJd(e.target.value)}
-                className="w-full min-h-[80px] rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 resize-y"
-              />
-              <p className="mt-1 text-xs text-muted-foreground">
-                💡 填写 JD 后，AI 会针对该岗位关键词定向优化简历内容
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
+      <AiRequestSettings key={jdSession} jd={jd} onChange={setJd} lang={lang}
+        active={ai.phase.kind === "idle" ? undefined : ai.phase} />
 
       {ai.notice && <AiFeedback notice={ai.notice} lang={lang} />}
       {ai.phase.kind === "preview" && (
-        <AiSuggestions edits={ai.phase.edits} data={data} lang={lang} onConfirm={ai.confirm} onCancel={ai.cancel} />
+        <AiSuggestions edits={ai.phase.edits} data={data} sections={sections} excluded={ai.phase.excluded} lang={lang} onConfirm={ai.confirm} onCancel={ai.cancel} />
       )}
 
       <main className="mx-auto flex max-w-[1600px] flex-col gap-6 p-4 sm:p-6 lg:flex-row">
@@ -147,6 +115,8 @@ export default function Page() {
               onTogglePhoto={(value) => setField("showPhoto", value)}
               onReorder={reorder}
               onToggle={toggle}
+              onRewriteSection={(section) => void ai.start(jd, section)}
+              rewriteBusy={ai.phase.kind !== "idle"}
             />
           </div>
         </section>

@@ -5,7 +5,7 @@ import { applyEdits, collectTargets, prepareEdits } from '../../lib/ai-edits.ts'
 import { parseResponse } from '../../lib/ai-contract.ts';
 
 const sample = fixtures.fixture('en');
-const targets = collectTargets(sample);
+const targets = collectTargets(sample, ['intro','evaluation','work','internship','project','skills'].map(type=>({type,visible:true})));
 const original = targets.find((target) => target.section === 'work');
 const change = {...original,value:['First revised task','Second revised task']};
 const request = {version:2,requestId:'unit-1',lang:'en',jd:'',mode:'general',targets};

@@ -1,9 +1,11 @@
 import { hasEditableText, sameValue, targetKey, type AiTarget } from "./ai-contract.ts"
-import type { ResumeData } from "./resume-types"
+import type { ResumeData, SectionMeta } from "./resume-types"
 
 export type AiEdit = { before: AiTarget; after: AiTarget }
 
-export function collectTargets(data: ResumeData): AiTarget[] {
+export type AiSection = AiTarget["section"]
+
+export function collectTargets(data: ResumeData, sections: SectionMeta[], section?: AiSection): AiTarget[] {
   const targets: AiTarget[] = [
     { section: "intro", field: "text", value: data.intro },
     { section: "evaluation", field: "text", value: data.evaluation },
@@ -12,7 +14,10 @@ export function collectTargets(data: ResumeData): AiTarget[] {
     ...data.project.map(({ id, intro }): AiTarget => ({ section: "project", field: "intro", id, value: intro })),
     ...data.skills.map(({ id, desc }): AiTarget => ({ section: "skills", field: "desc", id, value: desc })),
   ]
-  return targets.filter(hasEditableText)
+  const visible = new Set(sections.filter((item) => item.visible).map((item) => item.type))
+  return targets.filter((target) =>
+    visible.has(target.section) && (!section || target.section === section) && hasEditableText(target),
+  )
 }
 
 export function prepareEdits(before: AiTarget[], changes: AiTarget[]): AiEdit[] {
@@ -58,12 +63,12 @@ function writeTarget(data: ResumeData, target: AiTarget): ResumeData {
   }
 }
 
-export function applyEdits(data: ResumeData, edits: AiEdit[], undo = false) {
+export function applyEdits(data: ResumeData, edits: AiEdit[], undo = false, excluded: readonly AiSection[] = []) {
   const applied: AiEdit[] = []
   let next = data
   for (const edit of edits) {
     const expected = undo ? edit.after : edit.before
-    if (hasConflict(data, expected)) continue
+    if (excluded.includes(expected.section) || hasConflict(data, expected)) continue
     next = writeTarget(next, undo ? edit.before : edit.after)
     applied.push(edit)
   }
