@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { BoldDocumentRevision } from "@/components/resume/bold-editor"
 import { EditPanel } from "@/components/resume/edit-panel"
 import { DraftControls } from "@/components/resume/draft-controls"
 import { AiFeedback, AiSuggestions } from "@/components/resume/ai-suggestions"
@@ -136,23 +137,25 @@ export default function Page() {
             <div className="mb-4">
               <DraftControls draft={draft} lang={lang} onReplace={resetDocumentSession} onClear={ai.invalidate} />
             </div>
-            <EditPanel
-              data={data}
-              setData={setData}
-              sections={sections}
-              canPlaceSections={layout === "split"}
-              onChangeColumn={setSectionColumn}
-              lang={lang}
-              showPhoto={showPhoto}
-              onTogglePhoto={(value) => setField("showPhoto", value)}
-              showBirthDate={showBirthDate}
-              onToggleBirthDate={(value) => setField("showBirthDate", value)}
-              onChangeTitle={setSectionTitle}
-              onReorder={reorder}
-              onToggle={toggle}
-              onRewriteSection={(section) => void ai.start(jd, section)}
-              rewriteBusy={ai.phase.kind !== "idle"}
-            />
+            <BoldDocumentRevision.Provider value={draft.revision}>
+              <EditPanel
+                data={data}
+                setData={setData}
+                sections={sections}
+                canPlaceSections={layout === "split"}
+                onChangeColumn={setSectionColumn}
+                lang={lang}
+                showPhoto={showPhoto}
+                onTogglePhoto={(value) => setField("showPhoto", value)}
+                showBirthDate={showBirthDate}
+                onToggleBirthDate={(value) => setField("showBirthDate", value)}
+                onChangeTitle={setSectionTitle}
+                onReorder={reorder}
+                onToggle={toggle}
+                onRewriteSection={(section) => void ai.start(jd, section)}
+                rewriteBusy={ai.phase.kind !== "idle"}
+              />
+            </BoldDocumentRevision.Provider>
           </div>
         </section>
 

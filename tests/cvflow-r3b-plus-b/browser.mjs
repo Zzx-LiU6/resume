@@ -284,7 +284,7 @@ if (!baseline) {
     scenario(`actual ${lang} PPTX uses legacy columns and shows the transition notice`, saved, async (page) => {
       const zh = lang === 'zh';
       await button(page, zh ? '导出' : 'Export').click();
-      const notice = page.getByText(zh ? /暂不支持自定义栏位/ : /Custom column placement is not yet supported/);
+      const notice = page.getByText(zh ? /暂不支持自定义栏位/ : /Custom column placement and partial bold are not yet supported/);
       assert.equal(await notice.isVisible(), true);
       await notice.locator('../..').screenshot({ path: join(output, `pptx-notice-${lang}.png`) });
       const pending = page.waitForEvent('download');

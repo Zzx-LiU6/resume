@@ -1,3 +1,5 @@
+import type { BoldRange, BulletBold } from "./resume-bold"
+
 export type ThemeId =
   | "classic"
   | "blue"
@@ -193,6 +195,7 @@ export interface EducationItem extends DateRange {
   degree: string
   gpa: string
   courses: string
+  coursesBold?: BoldRange[]
 }
 
 export interface ExperienceItem extends DateRange {
@@ -200,6 +203,7 @@ export interface ExperienceItem extends DateRange {
   org: string
   role: string
   bullets: string[]
+  bulletsBold?: BulletBold[]
 }
 
 export interface ProjectItem extends DateRange {
@@ -208,12 +212,14 @@ export interface ProjectItem extends DateRange {
   role: string
   intro: string
   skills: string
+  introBold?: BoldRange[]
 }
 
 export interface AwardItem {
   id: string
   name: string
   issuer: string
+  nameBold?: BoldRange[]
   date: string
 }
 
@@ -221,12 +227,15 @@ export interface SkillItem {
   id: string
   name: string
   desc: string
+  descBold?: BoldRange[]
 }
 
 export interface ResumeData {
   personal: PersonalInfo
   intro: string
   evaluation: string
+  introBold?: BoldRange[]
+  evaluationBold?: BoldRange[]
   education: EducationItem[]
   internship: ExperienceItem[]
   work: ExperienceItem[]

@@ -22,7 +22,9 @@ import {
   sectionTitle,
 } from "@/lib/resume-types"
 import type { AiSection } from "@/lib/ai-edits"
-import { Field, MonthRange, TextArea, TextInput } from "./fields"
+import { Field, MonthRange, TextInput } from "./fields"
+import { BoldEditor } from "./bold-editor"
+import type { BulletBold } from "@/lib/resume-bold"
 import { SectionManager } from "./section-manager"
 import { cn } from "@/lib/utils"
 
@@ -122,35 +124,47 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
 /** Editable list of bullet points */
 function Bullets({
   bullets,
+  bulletsBold,
   onChange,
   lang,
 }: {
   bullets: string[]
-  onChange: (b: string[]) => void
+  bulletsBold?: BulletBold[]
+  onChange: (patch: Pick<ExperienceItem, "bullets" | "bulletsBold">) => void
   lang: Lang
 }) {
+  const [revision, setRevision] = useState(0)
   return (
     <div className="flex flex-col gap-2">
       <span className="text-xs font-medium text-muted-foreground">
         {lang === "zh" ? "工作内容" : "Job Description (bullets)"}
       </span>
       {bullets.map((b, i) => (
-        <div key={i} className="flex items-start gap-2">
-          <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
-          <TextArea
+        <div key={`${revision}-${i}`} className="flex items-start gap-2">
+          <span className="mt-9 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
+          <BoldEditor
             value={b}
-            rows={2}
-            onChange={(e) => {
-              const next = [...bullets]
-              next[i] = e.target.value
-              onChange(next)
+            ranges={bulletsBold?.find(({ index }) => index === i)?.ranges}
+            label={lang === "zh" ? `描述 ${i + 1}` : `Bullet ${i + 1}`}
+            lang={lang}
+            compact
+            onEdit={(value, ranges) => {
+              const next = bullets.map((text, index) => index === i ? value : text)
+              const formats = (bulletsBold ?? []).filter(({ index }) => index !== i)
+              if (ranges) formats.push({ index: i, ranges })
+              formats.sort((a, b) => a.index - b.index)
+              onChange({ bullets: next, bulletsBold: formats.length ? formats : undefined })
             }}
-            className="min-h-0"
           />
           <button
             type="button"
-            onClick={() => onChange(bullets.filter((_, idx) => idx !== i))}
-            className="mt-1 rounded p-1 text-muted-foreground hover:text-destructive"
+            onClick={() => {
+              const remaining = bulletsBold?.filter(({ index }) => index !== i).map((mark) =>
+                mark.index > i ? { ...mark, index: mark.index - 1 } : mark)
+              setRevision((current) => current + 1)
+              onChange({ bullets: bullets.filter((_, idx) => idx !== i), bulletsBold: remaining?.length ? remaining : undefined })
+            }}
+            className="mt-7 rounded p-1 text-muted-foreground hover:text-destructive"
             aria-label={lang === "zh" ? "删除该条描述" : "Delete this bullet"}
           >
             <X className="h-3.5 w-3.5" />
@@ -159,7 +173,7 @@ function Bullets({
       ))}
       <button
         type="button"
-        onClick={() => onChange([...bullets, ""])}
+        onClick={() => onChange({ bullets: [...bullets, ""], bulletsBold })}
         className="flex w-fit items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
       >
         <Plus className="h-3.5 w-3.5" /> {lang === "zh" ? "添加描述" : "Add bullet"}
@@ -427,11 +441,14 @@ export function EditPanel({
 
       {/* Self Introduction */}
       <Accordion {...sectionProps("intro")} action={rewriteAction("intro")}>
-        <TextArea
+        <BoldEditor
           value={data.intro}
+          ranges={data.introBold}
+          label={lang === "zh" ? "自我介绍正文" : "Introduction text"}
+          lang={lang}
           rows={5}
           placeholder={lang === "zh" ? "写下你的自我介绍..." : "Write your self introduction..."}
-          onChange={(e) => setData((d) => ({ ...d, intro: e.target.value }))}
+          onEdit={(value, bold) => setData((d) => ({ ...d, intro: value, introBold: bold }))}
         />
       </Accordion>
 
@@ -455,9 +472,9 @@ export function EditPanel({
                 </Field>
               </div>
               <MonthRange lang={lang} value={edu} onChange={(v) => patchIn("education", edu.id, v)} />
-              <Field label={RESUME_LABELS.courses[lang]}>
-                <TextArea value={edu.courses} rows={2} onChange={(e) => patchIn("education", edu.id, { courses: e.target.value })} />
-              </Field>
+              <BoldEditor value={edu.courses} ranges={edu.coursesBold} label={RESUME_LABELS.courses[lang]}
+                lang={lang} rows={2}
+                onEdit={(value, bold) => patchIn("education", edu.id, { courses: value, coursesBold: bold })} />
             </EntryCard>
           ))}
           <AddButton
@@ -511,9 +528,9 @@ export function EditPanel({
                 </Field>
               </div>
               <MonthRange lang={lang} value={p} onChange={(v) => patchIn("project", p.id, v)} />
-              <Field label={lang === "zh" ? "项目简介" : "Project Intro"}>
-                <TextArea value={p.intro} rows={2} onChange={(e) => patchIn("project", p.id, { intro: e.target.value })} />
-              </Field>
+              <BoldEditor value={p.intro} ranges={p.introBold} label={lang === "zh" ? "项目简介" : "Project Intro"}
+                lang={lang} rows={2}
+                onEdit={(value, bold) => patchIn("project", p.id, { intro: value, introBold: bold })} />
               <Field label={RESUME_LABELS.projectOutcomes[lang]}>
                 <TextInput value={p.skills} onChange={(e) => patchIn("project", p.id, { skills: e.target.value })} />
               </Field>
@@ -553,18 +570,15 @@ export function EditPanel({
           />
         </Field>
         {/* 自定义描述输入框，用来写证书说明、技能详情 */}
-        <Field label={lang === "zh" ? "自定义描述" : "Description"}>
-          <TextArea
-            rows={2}
-            value={sk.desc}
-            placeholder={
-              lang === "zh"
-                ? "填写证书等级、掌握内容、技能详情等"
-                : "Fill in certificate info or skill details"
-            }
-            onChange={(e) => patchIn("skills", sk.id, { desc: e.target.value })}
-          />
-        </Field>
+        <BoldEditor
+          rows={2}
+          value={sk.desc}
+          ranges={sk.descBold}
+          label={lang === "zh" ? "自定义描述" : "Description"}
+          lang={lang}
+          placeholder={lang === "zh" ? "填写证书等级、掌握内容、技能详情等" : "Fill in certificate info or skill details"}
+          onEdit={(value, bold) => patchIn("skills", sk.id, { desc: value, descBold: bold })}
+        />
       </EntryCard>
     ))}
     <AddButton
@@ -581,9 +595,9 @@ export function EditPanel({
             <EntryCard lang={lang} key={a.id} title={a.name || (lang === "zh" ? "新增奖项" : "New Award")}
               onDelete={() => removeFrom("awards", a.id)}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label={lang === "zh" ? "奖项名称" : "Award Name"}>
-                  <TextInput value={a.name} onChange={(e) => patchIn("awards", a.id, { name: e.target.value })} />
-                </Field>
+                <BoldEditor value={a.name} ranges={a.nameBold} label={lang === "zh" ? "奖项名称" : "Award Name"}
+                  lang={lang} rows={1} compact
+                  onEdit={(value, bold) => patchIn("awards", a.id, { name: value, nameBold: bold })} />
                 <Field label={lang === "zh" ? "颁发机构" : "Issuer"}>
                   <TextInput value={a.issuer} onChange={(e) => patchIn("awards", a.id, { issuer: e.target.value })} />
                 </Field>
@@ -607,11 +621,14 @@ export function EditPanel({
 
       {/* Self Evaluation */}
       <Accordion {...sectionProps("evaluation")} action={rewriteAction("evaluation")}>
-        <TextArea
+        <BoldEditor
           value={data.evaluation}
+          ranges={data.evaluationBold}
+          label={lang === "zh" ? "自我评价正文" : "Self evaluation text"}
+          lang={lang}
           rows={5}
           placeholder={lang === "zh" ? "写下你的自我评价..." : "Write your self evaluation..."}
-          onChange={(e) => setData((d) => ({ ...d, evaluation: e.target.value }))}
+          onEdit={(value, bold) => setData((d) => ({ ...d, evaluation: value, evaluationBold: bold }))}
         />
       </Accordion>
     </div>
@@ -657,7 +674,7 @@ function ExperienceSection({
               </Field>
             </div>
             <MonthRange lang={lang} value={it} onChange={(v) => onPatch(it.id, v)} />
-            <Bullets bullets={it.bullets} onChange={(b) => onPatch(it.id, { bullets: b })} lang={lang} />
+            <Bullets bullets={it.bullets} bulletsBold={it.bulletsBold} onChange={(patch) => onPatch(it.id, patch)} lang={lang} />
           </EntryCard>
         ))}
         <AddButton label={lang === "zh" ? "添加条目" : "Add Entry"} onClick={onAdd} />

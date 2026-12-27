@@ -1,7 +1,9 @@
 import { hasEditableText, sameValue, targetKey, type AiTarget } from "./ai-contract.ts"
+import type { BoldRange, BulletBold } from "./resume-bold"
 import type { ResumeData, SectionMeta } from "./resume-types"
 
-export type AiEdit = { before: AiTarget; after: AiTarget }
+type AiFormat = { text?: BoldRange[]; bullets?: BulletBold[] }
+export type AiEdit = { before: AiTarget; after: AiTarget; beforeFormat?: AiFormat; afterFormat?: AiFormat }
 
 export type AiSection = AiTarget["section"]
 
@@ -20,11 +22,14 @@ export function collectTargets(data: ResumeData, sections: SectionMeta[], sectio
   )
 }
 
-export function prepareEdits(before: AiTarget[], changes: AiTarget[]): AiEdit[] {
+export function prepareEdits(before: AiTarget[], changes: AiTarget[], snapshot?: ResumeData): AiEdit[] {
   const original = new Map(before.map((target) => [targetKey(target), target]))
   return changes.flatMap((after) => {
     const value = original.get(targetKey(after))
-    return value ? [{ before: value, after }] : []
+    if (!value || sameValue(value.value, after.value)) return []
+    const beforeFormat = snapshot && targetFormat(snapshot, value)
+    const retained = beforeFormat?.bullets?.filter(({ index }) => value.value[index] === after.value[index])
+    return [{ before: value, after, beforeFormat, afterFormat: retained?.length ? { bullets: retained } : undefined }]
   })
 }
 
@@ -43,22 +48,53 @@ export function hasConflict(data: ResumeData, expected: AiTarget) {
   return current === undefined || !sameValue(current, expected.value)
 }
 
-function writeTarget(data: ResumeData, target: AiTarget): ResumeData {
-  if (!("id" in target)) return { ...data, [target.section]: target.value }
+function targetFormat(data: ResumeData, target: AiTarget): AiFormat | undefined {
+  if (target.section === "work" || target.section === "internship") {
+    const bullets = data[target.section].find((item) => item.id === target.id)?.bulletsBold
+    return bullets?.length ? { bullets } : undefined
+  }
+  let text: BoldRange[] | undefined
   switch (target.section) {
+    case "intro": text = data.introBold; break
+    case "evaluation": text = data.evaluationBold; break
+    case "project": text = data.project.find((item) => item.id === target.id)?.introBold; break
+    case "skills": text = data.skills.find((item) => item.id === target.id)?.descBold; break
+  }
+  return text?.length ? { text } : undefined
+}
+
+function sameFormat(a?: AiFormat, b?: AiFormat) {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
+
+export function clearsBold(edit: AiEdit) {
+  return !sameFormat(edit.beforeFormat, edit.afterFormat)
+}
+
+export function hasEditConflict(data: ResumeData, edit: AiEdit, undo = false) {
+  const target = undo ? edit.after : edit.before
+  return hasConflict(data, target) || !sameFormat(targetFormat(data, target), undo ? edit.afterFormat : edit.beforeFormat)
+}
+
+function writeTarget(data: ResumeData, target: AiTarget, format?: AiFormat): ResumeData {
+  switch (target.section) {
+    case "intro": return { ...data, intro: target.value, ...(data.introBold || format?.text ? { introBold: format?.text } : {}) }
+    case "evaluation": return {
+      ...data, evaluation: target.value, ...(data.evaluationBold || format?.text ? { evaluationBold: format?.text } : {}),
+    }
     case "work":
     case "internship": return {
       ...data,
-      [target.section]: data[target.section].map((item) =>
-        item.id === target.id ? { ...item, bullets: target.value } : item),
+      [target.section]: data[target.section].map((item) => item.id === target.id
+        ? { ...item, bullets: target.value, ...(item.bulletsBold || format?.bullets ? { bulletsBold: format?.bullets } : {}) } : item),
     }
     case "project": return {
-      ...data, project: data.project.map((item) =>
-        item.id === target.id ? { ...item, intro: target.value } : item),
+      ...data, project: data.project.map((item) => item.id === target.id
+        ? { ...item, intro: target.value, ...(item.introBold || format?.text ? { introBold: format?.text } : {}) } : item),
     }
     case "skills": return {
-      ...data, skills: data.skills.map((item) =>
-        item.id === target.id ? { ...item, desc: target.value } : item),
+      ...data, skills: data.skills.map((item) => item.id === target.id
+        ? { ...item, desc: target.value, ...(item.descBold || format?.text ? { descBold: format?.text } : {}) } : item),
     }
   }
 }
@@ -68,8 +104,8 @@ export function applyEdits(data: ResumeData, edits: AiEdit[], undo = false, excl
   let next = data
   for (const edit of edits) {
     const expected = undo ? edit.after : edit.before
-    if (excluded.includes(expected.section) || hasConflict(data, expected)) continue
-    next = writeTarget(next, undo ? edit.before : edit.after)
+    if (excluded.includes(expected.section) || hasEditConflict(data, edit, undo)) continue
+    next = writeTarget(next, undo ? edit.before : edit.after, undo ? edit.beforeFormat : edit.afterFormat)
     applied.push(edit)
   }
   return { data: next, applied, skipped: edits.length - applied.length }
