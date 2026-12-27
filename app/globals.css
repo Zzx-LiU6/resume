@@ -212,6 +212,11 @@
   line-height: 1.4;
 }
 
+.resume-sidebar .resume-entry-head,
+.resume-sidebar .resume-entry-date {
+  display: block;
+}
+
 .resume-entry-name {
   font-size: 0.8125em;
 }
@@ -350,13 +355,18 @@
   }
 
   .resume-sidebar,
+  .resume-personal,
   .resume-sections,
   .resume-entry-list:not(.resume-skills-list),
   .resume-bullets {
     display: block;
   }
 
-  .resume-sidebar > * + * {
+  .resume-personal + .resume-sections {
+    margin-top: 15px;
+  }
+
+  .resume-personal > * + * {
     margin-top: 0.65em;
   }
 
@@ -388,6 +398,7 @@
     break-after: avoid;
   }
 
+  .resume-section-title,
   .resume-entry[data-compact],
   .resume-paper img {
     break-inside: avoid;

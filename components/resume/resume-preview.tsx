@@ -8,7 +8,7 @@ import type { LayoutMode } from "./toolbar"
 
 const CONTACT_ICONS = { gender: User, birthMonth: CalendarDays, phone: Phone, email: Mail, city: MapPin }
 
-function ResumeSection({ section }: { section: ResumeDisplay["sections"][number] }) {
+function ResumeSection({ section, narrow }: { section: ResumeDisplay["sections"][number]; narrow: boolean }) {
   const { type, title } = section
   return (
     <section className={type === "skills" ? "resume-section resume-skills" : "resume-section"} data-resume-section={type}>
@@ -26,8 +26,8 @@ function ResumeSection({ section }: { section: ResumeDisplay["sections"][number]
               entry.name, entry.secondary, entry.date,
               ...(entry.paragraphs ?? []), ...(entry.details ?? []), ...(entry.bullets ?? []),
             ].filter(Boolean).join("\n")
-            // Prose and long lists should start in the available page space.
-            const compact = text.length <= 400 && text.split("\n").length <= 10
+            // The narrow sidebar wraps more lines, so only short items should move as a unit.
+            const compact = text.length <= (narrow ? 140 : 400) && text.split("\n").length <= (narrow ? 6 : 10)
             return (
               <div
                 key={entry.id}
@@ -77,6 +77,15 @@ function ResumeSection({ section }: { section: ResumeDisplay["sections"][number]
         </div>
       )}
     </section>
+  )
+}
+
+function SectionList({ sections, narrow = false }: { sections: ResumeDisplay["sections"]; narrow?: boolean }) {
+  if (!sections.length) return null
+  return (
+    <div className="resume-sections flex flex-col">
+      {sections.map((section) => <ResumeSection key={section.type} section={section} narrow={narrow} />)}
+    </div>
   )
 }
 
@@ -138,24 +147,30 @@ export function ResumePreview({ content, theme, lang, layout, fontScale }: {
     </div>
   ) : null
 
-  const sectionList = sections.length ? (
-    <div className="resume-sections flex flex-col">
-      {sections.map((section) => <ResumeSection key={section.type} section={section} />)}
-    </div>
-  ) : null
   const hasPersonal = Boolean(photo || nameBlock || contacts)
 
   if (layout === "split") {
+    const left = sections.filter(({ column }) => column === "left")
+    const right = sections.filter(({ column }) => column === "right")
     return (
       <div id="resume-preview" data-resume-layout={layout} data-resume-theme={theme.id} className="resume-preview resume-paper mx-auto flex shadow-lg" style={cssVars}>
-        {hasPersonal && (
-          <aside className="resume-sidebar flex w-[62mm] shrink-0 flex-col gap-3 px-[10mm] py-[14mm]" style={{ background: "var(--tag-bg)" }}>
-            {photo && <div className="flex justify-center">{photo}</div>}
-            {nameBlock}
-            {contacts}
+        {(hasPersonal || left.length > 0) && (
+          <aside className="resume-sidebar flex w-[62mm] shrink-0 flex-col gap-[15px] px-[10mm] py-[14mm]" style={{ background: "var(--tag-bg)" }}>
+            {hasPersonal && (
+              <div className="resume-personal flex flex-col gap-3">
+                {photo && <div className="flex justify-center">{photo}</div>}
+                {nameBlock}
+                {contacts}
+              </div>
+            )}
+            <SectionList sections={left} narrow />
           </aside>
         )}
-        {sectionList && <div className="resume-content min-w-0 flex-1 px-[12mm] py-[14mm]">{sectionList}</div>}
+        {right.length > 0 && (
+          <div className="resume-content min-w-0 flex-1 px-[12mm] py-[14mm]">
+            <SectionList sections={right} />
+          </div>
+        )}
       </div>
     )
   }
@@ -171,7 +186,9 @@ export function ResumePreview({ content, theme, lang, layout, fontScale }: {
           </div>
         </header>
       )}
-      {sectionList && <div className={hasPersonal ? "mt-4" : undefined}>{sectionList}</div>}
+      {sections.length > 0 && (
+        <div className={hasPersonal ? "mt-4" : undefined}><SectionList sections={sections} /></div>
+      )}
     </div>
   )
 }

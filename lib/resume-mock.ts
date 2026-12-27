@@ -1,15 +1,15 @@
 import type { ResumeData, SectionMeta } from "./resume-types"
 
 export const DEFAULT_SECTIONS: SectionMeta[] = [
-  { type: "intro", visible: true },
-  { type: "education", visible: true },
-  { type: "work", visible: true },
-  { type: "internship", visible: true },
-  { type: "project", visible: true },
-  { type: "campus", visible: true },
-  { type: "skills", visible: true },
-  { type: "awards", visible: true },
-  { type: "evaluation", visible: true },
+  { type: "intro", visible: true, column: "right" },
+  { type: "education", visible: true, column: "right" },
+  { type: "work", visible: true, column: "right" },
+  { type: "internship", visible: true, column: "right" },
+  { type: "project", visible: true, column: "right" },
+  { type: "campus", visible: true, column: "right" },
+  { type: "skills", visible: true, column: "left" },
+  { type: "awards", visible: true, column: "left" },
+  { type: "evaluation", visible: true, column: "right" },
 ]
 
 export const MOCK_DATA: ResumeData = {

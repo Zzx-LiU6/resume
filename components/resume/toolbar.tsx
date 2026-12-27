@@ -159,7 +159,7 @@ export function Toolbar({
                 </button>
                 <div className="border-t border-border px-4 py-2">
                   <p className="text-xs text-muted-foreground">
-                    {zh ? "PPT 排版可能与预览不同。建议优先使用 PDF。" : "PPT layout may differ from the preview. Use PDF for a closer match."}
+                    {zh ? "PPTX 导出为实验性功能，暂不支持自定义栏位，排版可能与预览存在差异。" : "PPTX export is experimental. Custom column placement is not yet supported, so the layout may differ from the preview."}
                   </p>
                 </div>
               </div>

@@ -346,7 +346,12 @@ await run('blank-and-export-errors', async (ctx) => {
   assert.equal(await name(page).inputValue(),'');
   await blank(page,'Create Blank',false);
   const defaults = await getState(page);
-  assert.deepEqual(defaults, state(defaults.data));
+  assert.deepEqual(defaults, state(defaults.data, {
+    layout: 'stacked',
+    sections: state(defaults.data).sections.map((section) => ({
+      ...section, column: ['skills', 'awards'].includes(section.type) ? 'left' : 'right',
+    })),
+  }));
 });
 
 await run('backup-round-trip-and-invalid-imports', async (ctx) => {

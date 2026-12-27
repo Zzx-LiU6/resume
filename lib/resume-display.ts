@@ -1,7 +1,7 @@
 import type { DraftState } from "./resume-draft"
 import {
-  type DateRange, type Lang, type SectionMeta, type SectionType,
-  DEFAULT_SECTION_TITLE, MONTH_PATTERN, RESUME_LABELS, sectionTitle,
+  type DateRange, type Lang, type SectionColumn, type SectionMeta, type SectionType,
+  DEFAULT_SECTION_TITLE, MONTH_PATTERN, RESUME_LABELS, effectiveSectionColumn, sectionTitle,
 } from "./resume-types.ts"
 
 const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -52,6 +52,7 @@ type DisplayEntry = {
 
 type DisplaySection = {
   type: SectionType
+  column: SectionColumn
   title: string | null
 } & ({ text: string } | { entries: DisplayEntry[] })
 
@@ -131,13 +132,14 @@ export function projectResume({ data, sections, lang, showPhoto, showBirthDate }
   for (const section of sections) {
     if (!section.visible) continue
     const { type } = section
+    const column = effectiveSectionColumn(section)
     const title = displaySectionTitle(section, lang)
     if (type === "intro" || type === "evaluation") {
       const text = displayText(data[type])
-      if (text) visibleSections.push({ type, title, text })
+      if (text) visibleSections.push({ type, column, title, text })
     } else {
       const entries = entriesFor(type).filter(hasEntryContent)
-      if (entries.length) visibleSections.push({ type, title, entries })
+      if (entries.length) visibleSections.push({ type, column, title, entries })
     }
   }
   return { personal, sections: visibleSections }

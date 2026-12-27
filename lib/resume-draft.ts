@@ -42,6 +42,7 @@ const draftState = z.strictObject({
     visible: z.boolean(),
     // Older v1 snapshots omit display preferences. Their semantic defaults
     // are resolved by the editor and display projection without rewriting storage.
+    column: z.enum(["left", "right"]).optional(),
     title: z.strictObject({ zh: titleText, en: titleText, visible: z.boolean() }).optional(),
   })).length(DEFAULT_SECTIONS.length).refine(
     (sections) => new Set(sections.map((section) => section.type)).size === DEFAULT_SECTIONS.length,
@@ -65,7 +66,7 @@ export const DEFAULT_DRAFT_STATE: DraftState = {
   data: MOCK_DATA,
   sections: DEFAULT_SECTIONS,
   themeId: "classic",
-  layout: "split",
+  layout: "stacked",
   lang: "zh",
   fontScale: 1,
   showPhoto: true,
