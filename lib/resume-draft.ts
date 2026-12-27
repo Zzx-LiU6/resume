@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { MAX_BOLD_RANGES, validBold, validBulletBold } from "./resume-bold"
 import { DEFAULT_SECTIONS, MOCK_DATA } from "./resume-mock"
 import { MAX_SECTION_TITLE_LENGTH, MONTH_PATTERN, THEMES } from "./resume-types"
 
@@ -9,6 +10,9 @@ export const MAX_BACKUP_BYTES = 16 * 1024 * 1024
 const text = z.string().max(256 * 1024)
 const id = z.string().min(1).max(128).refine((value) => value.trim().length > 0)
 const month = z.string().refine((value) => value === "" || MONTH_PATTERN.test(value))
+const offset = z.number().int().min(0).max(256 * 1024)
+const bold = z.array(z.strictObject({ start: offset, end: offset })).min(1).max(MAX_BOLD_RANGES).optional()
+const bulletsBold = z.array(z.strictObject({ index: z.number().int().min(0).max(499), ranges: bold.unwrap() })).min(1).max(500).optional()
 const titleText = z.string().max(MAX_SECTION_TITLE_LENGTH)
 const range = { start: month, end: month, untilNow: z.boolean() }
 const photo = z.string().max(15 * 1024 * 1024).refine(
@@ -18,8 +22,8 @@ const itemList = <T extends z.ZodType<{ id: string }>>(item: T) =>
   z.array(item).max(2000).refine((entries) => new Set(entries.map((entry) => entry.id)).size === entries.length)
 
 const experience = itemList(z.strictObject({
-  id, org: text, role: text, bullets: z.array(text).max(500), ...range,
-}))
+  id, org: text, role: text, bullets: z.array(text).max(500), bulletsBold, ...range,
+}).refine((item) => validBulletBold(item.bullets, item.bulletsBold)))
 
 const draftState = z.strictObject({
   data: z.strictObject({
@@ -29,14 +33,16 @@ const draftState = z.strictObject({
     }),
     intro: text,
     evaluation: text,
-    education: itemList(z.strictObject({ id, school: text, major: text, degree: text, gpa: text, courses: text, ...range })),
+    introBold: bold,
+    evaluationBold: bold,
+    education: itemList(z.strictObject({ id, school: text, major: text, degree: text, gpa: text, courses: text, coursesBold: bold, ...range }).refine((item) => validBold(item.courses, item.coursesBold))),
     internship: experience,
     work: experience,
     campus: experience,
-    project: itemList(z.strictObject({ id, name: text, role: text, intro: text, skills: text, ...range })),
-    awards: itemList(z.strictObject({ id, name: text, issuer: text, date: month })),
-    skills: itemList(z.strictObject({ id, name: text, desc: text })),
-  }),
+    project: itemList(z.strictObject({ id, name: text, role: text, intro: text, introBold: bold, skills: text, ...range }).refine((item) => validBold(item.intro, item.introBold))),
+    awards: itemList(z.strictObject({ id, name: text, nameBold: bold, issuer: text, date: month }).refine((item) => validBold(item.name, item.nameBold))),
+    skills: itemList(z.strictObject({ id, name: text, desc: text, descBold: bold }).refine((item) => validBold(item.desc, item.descBold))),
+  }).refine((data) => validBold(data.intro, data.introBold) && validBold(data.evaluation, data.evaluationBold)),
   sections: z.array(z.strictObject({
     type: z.enum(DEFAULT_SECTIONS.map((section) => section.type)),
     visible: z.boolean(),

@@ -168,6 +168,31 @@
   }
 }
 
+/* Keep native caret, selection, clipboard and IME. The display layer uses the same text metrics. */
+.bold-editor-text {
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  line-height: 1.625;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 8;
+}
+
+.bold-editor-input {
+  color: transparent;
+  caret-color: var(--foreground);
+}
+
+.bold-editor-input::selection {
+  color: transparent;
+  background: color-mix(in srgb, var(--ring) 42%, transparent);
+}
+
+.bold-editor-mirror strong {
+  font-weight: inherit;
+  -webkit-text-stroke: 0.38px currentColor;
+}
+
 /* ---- A4 resume paper ---- */
 .resume-paper {
   --paper: var(--theme-paper);
@@ -206,6 +231,19 @@
 
 .resume-entry-list {
   gap: 9px;
+}
+
+[data-resume-section="awards"] .resume-entry-list {
+  gap: 4px;
+}
+
+.resume-award-name {
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+
+.resume-paper strong {
+  font-weight: 700;
 }
 
 .resume-entry-head {
@@ -376,6 +414,10 @@
 
   .resume-entry-list:not(.resume-skills-list) > .resume-entry + .resume-entry {
     margin-top: 8px;
+  }
+
+  [data-resume-section="awards"] .resume-entry + .resume-entry {
+    margin-top: 4px;
   }
 
   /* Give long descriptions the full print measure while letting the row fragment. */

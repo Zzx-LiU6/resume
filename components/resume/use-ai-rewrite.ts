@@ -150,7 +150,9 @@ export function useAiRewrite(draft: ResumeDraft) {
       const changes = parseResponse(payload, request)
       if (!changes) return end({ kind: "invalid_response" })
       if (!changes.length) return end({ kind: "no_changes" })
-      setPhase({ kind: "preview", edits: prepareEdits(targets, changes), excluded: [...run.excluded], ...scope })
+      const edits = prepareEdits(targets, changes, snapshot.data)
+      if (!edits.length) return end({ kind: "no_changes" })
+      setPhase({ kind: "preview", edits, excluded: [...run.excluded], ...scope })
     } catch {
       if (active.current === run) end({ kind: run.isCurrentDocument() ? "offline" : "invalidated" })
     } finally {

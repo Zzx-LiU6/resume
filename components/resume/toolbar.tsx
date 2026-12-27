@@ -64,11 +64,11 @@ export function Toolbar({
         <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
           {/* 布局切换 */}
           <div className="flex items-center rounded-md border border-border p-0.5" role="group" aria-label={zh ? "简历布局" : "Resume layout"}>
-            <ToggleBtn active={layout === "split"} onClick={() => onLayoutChange("split")} label={zh ? "分栏" : "Two columns"}>
-              <Columns2 className="h-4 w-4" />
-            </ToggleBtn>
             <ToggleBtn active={layout === "stacked"} onClick={() => onLayoutChange("stacked")} label={zh ? "单栏" : "Single column"}>
               <Rows2 className="h-4 w-4" />
+            </ToggleBtn>
+            <ToggleBtn active={layout === "split"} onClick={() => onLayoutChange("split")} label={zh ? "分栏" : "Two columns"}>
+              <Columns2 className="h-4 w-4" />
             </ToggleBtn>
           </div>
 
@@ -159,7 +159,7 @@ export function Toolbar({
                 </button>
                 <div className="border-t border-border px-4 py-2">
                   <p className="text-xs text-muted-foreground">
-                    {zh ? "PPTX 导出为实验性功能，暂不支持自定义栏位，排版可能与预览存在差异。" : "PPTX export is experimental. Custom column placement is not yet supported, so the layout may differ from the preview."}
+                    {zh ? "PPTX 导出为实验性功能，暂不支持自定义栏位及局部加粗，排版可能与预览存在差异。" : "PPTX export is experimental. Custom column placement and partial bold are not yet supported, so the layout may differ from the preview."}
                   </p>
                 </div>
               </div>

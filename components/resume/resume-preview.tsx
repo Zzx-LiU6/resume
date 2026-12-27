@@ -4,6 +4,7 @@ import type React from "react"
 import { CalendarDays, Mail, MapPin, Phone, Target, User } from "lucide-react"
 import type { ResumeDisplay } from "@/lib/resume-display"
 import type { Lang, ResumeTheme } from "@/lib/resume-types"
+import { BoldText } from "./bold-text"
 import type { LayoutMode } from "./toolbar"
 
 const CONTACT_ICONS = { gender: User, birthMonth: CalendarDays, phone: Phone, email: Mail, city: MapPin }
@@ -18,7 +19,7 @@ function ResumeSection({ section, narrow }: { section: ResumeDisplay["sections"]
         </h2>
       )}
       {"text" in section ? (
-        <p className="resume-body whitespace-pre-wrap">{section.text}</p>
+        <p className="resume-body whitespace-pre-wrap"><BoldText text={section.text} ranges={section.bold} /></p>
       ) : (
         <div className={type === "skills" ? "resume-entry-list resume-skills-list" : "resume-entry-list flex flex-col"}>
           {section.entries.map((entry) => {
@@ -38,10 +39,10 @@ function ResumeSection({ section, narrow }: { section: ResumeDisplay["sections"]
                   <div className="resume-entry-head flex items-baseline justify-between gap-3">
                     {(entry.name || entry.secondary) && (
                       <div className="min-w-0">
-                        {entry.name && <span className="resume-entry-name font-semibold">{entry.name}</span>}
+                        {entry.name && <span className={type === "awards" ? "resume-entry-name resume-award-name" : "resume-entry-name font-semibold"}><BoldText text={entry.name} ranges={entry.nameBold} /></span>}
                         {entry.secondary && (
                           <span className="resume-entry-secondary">
-                            {entry.name && " · "}{entry.secondary}
+                            {entry.name && (type === "awards" ? " ·\u00a0" : " · ")}{entry.secondary}
                           </span>
                         )}
                       </div>
@@ -54,11 +55,11 @@ function ResumeSection({ section, narrow }: { section: ResumeDisplay["sections"]
                   </div>
                 )}
                 {entry.paragraphs?.map((text, i) => (
-                  <p key={i} className="resume-body whitespace-pre-wrap">{text}</p>
+                  <p key={i} className="resume-body whitespace-pre-wrap"><BoldText text={text} ranges={entry.paragraphsBold?.[i]} /></p>
                 ))}
                 {entry.details?.map((text, i) => (
                   <p key={i} className="resume-detail whitespace-pre-wrap">
-                    {text}
+                    <BoldText text={text} ranges={entry.detailsBold?.[i]} />
                   </p>
                 ))}
                 {!!entry.bullets?.length && (
@@ -66,7 +67,7 @@ function ResumeSection({ section, narrow }: { section: ResumeDisplay["sections"]
                     {entry.bullets.map((text, i) => (
                       <li key={i} className="resume-body flex gap-1.5">
                         <span aria-hidden style={{ color: "var(--accent)" }}>•</span>
-                        <span className="min-w-0 whitespace-pre-wrap">{text}</span>
+                        <span className="min-w-0 whitespace-pre-wrap"><BoldText text={text} ranges={entry.bulletsBold?.[i]} /></span>
                       </li>
                     ))}
                   </ul>

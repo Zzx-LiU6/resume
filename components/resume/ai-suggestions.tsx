@@ -1,4 +1,4 @@
-import { hasConflict, type AiEdit } from "@/lib/ai-edits"
+import { clearsBold, hasConflict, hasEditConflict, type AiEdit } from "@/lib/ai-edits"
 import { targetKey, type AiTarget } from "@/lib/ai-contract"
 import { sectionTitle, type Lang, type ResumeData, type SectionMeta, type SectionType } from "@/lib/resume-types"
 import type { AiNotice } from "./use-ai-rewrite"
@@ -68,7 +68,9 @@ export function AiSuggestions({ edits, data, sections, excluded, lang, onConfirm
 }) {
   const zh = lang === "zh"
   const hidden = (section: SectionType) => excluded.includes(section) || !sections.some((item) => item.type === section && item.visible)
-  const eligible = edits.filter((edit) => !hidden(edit.before.section) && !hasConflict(data, edit.before)).length
+  const eligibleEdits = edits.filter((edit) => !hidden(edit.before.section) && !hasEditConflict(data, edit))
+  const eligible = eligibleEdits.length
+  const losesBold = eligibleEdits.some(clearsBold)
   return (
     <section aria-label={zh ? "AI 建议预览" : "AI suggestion preview"} className="no-print mx-auto max-w-[1600px] px-4 py-2 sm:px-6">
       <div className="rounded-lg border border-border bg-background p-4">
@@ -77,9 +79,10 @@ export function AiSuggestions({ edits, data, sections, excluded, lang, onConfirm
           {zh ? "请核对措辞与事实。确认后仅应用未冲突的字段。" : "Check the wording and facts. Only unchanged fields can receive suggestions."}
         </p>
         <ul className="mt-2 max-h-80 space-y-3 overflow-y-auto">
-          {edits.map(({ before, after }) => {
+          {edits.map((edit) => {
+            const { before, after } = edit
             const wasHidden = hidden(before.section)
-            const conflict = hasConflict(data, before)
+            const conflict = hasEditConflict(data, edit)
             const item = entryName(data, before)
             return (
               <li key={targetKey(before)} className="rounded-md border border-border p-2 text-sm">
@@ -87,7 +90,9 @@ export function AiSuggestions({ edits, data, sections, excluded, lang, onConfirm
                   {[sectionTitle(before.section, lang), item, fieldNames[before.field][zh ? 0 : 1]].filter(Boolean).join(" · ")}
                 </h3>
                 {wasHidden && <p className="text-xs text-destructive">{zh ? "请求后已隐藏，将跳过" : "Hidden after the request — will be skipped"}</p>}
-                {!wasHidden && conflict && <p className="text-xs text-destructive">{zh ? "已修改或删除，将跳过" : "Edited or deleted — will be skipped"}</p>}
+                {!wasHidden && conflict && <p className="text-xs text-destructive">{hasConflict(data, before)
+                  ? (zh ? "已修改或删除，将跳过" : "Edited or deleted — will be skipped")
+                  : (zh ? "加粗格式已修改，将跳过" : "Bold formatting changed — will be skipped")}</p>}
                 <div className="mt-1 grid gap-2 sm:grid-cols-2">
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-muted-foreground">{zh ? "原文" : "Original"}</p>
@@ -102,6 +107,11 @@ export function AiSuggestions({ edits, data, sections, excluded, lang, onConfirm
             )
           })}
         </ul>
+        {losesBold && (
+          <p className="mt-2 text-xs text-muted-foreground" role="status">
+            {zh ? "应用后将清除实际改写文字的局部加粗。" : "Applying these suggestions will clear bold formatting from rewritten text."}
+          </p>
+        )}
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={onConfirm} disabled={!eligible}
             className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground disabled:opacity-50">
