@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import type { DateRange } from "@/lib/resume-types"
+import { RESUME_LABELS, type DateRange, type Lang } from "@/lib/resume-types"
 import { cn } from "@/lib/utils"
 
 export function Field({
@@ -36,14 +36,16 @@ export function TextArea({ className, ...props }: React.TextareaHTMLAttributes<H
 export function MonthRange({
   value,
   onChange,
+  lang,
 }: {
   value: DateRange
   onChange: (v: Partial<DateRange>) => void
+  lang: Lang
 }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-end gap-2">
-        <Field label="Start" className="flex-1">
+        <Field label={lang === "zh" ? "开始年月" : "Start month"} className="min-w-0 flex-1">
           <input
             type="month"
             value={value.start}
@@ -52,7 +54,7 @@ export function MonthRange({
           />
         </Field>
         <span className="pb-2.5 text-muted-foreground">—</span>
-        <Field label="End" className="flex-1">
+        <Field label={lang === "zh" ? "结束年月" : "End month"} className="min-w-0 flex-1">
           <input
             type="month"
             value={value.end}
@@ -69,7 +71,7 @@ export function MonthRange({
           onChange={(e) => onChange({ untilNow: e.target.checked })}
           className="h-3.5 w-3.5 rounded border-input accent-primary"
         />
-        至今 (Until Now)
+        {RESUME_LABELS.present[lang]}
       </label>
     </div>
   )

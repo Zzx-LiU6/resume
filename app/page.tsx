@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { EditPanel } from "@/components/resume/edit-panel"
 import { DraftControls } from "@/components/resume/draft-controls"
 import { AiFeedback, AiSuggestions } from "@/components/resume/ai-suggestions"
@@ -9,8 +9,12 @@ import { useResumeDraft } from "@/components/resume/use-resume-draft"
 import { ResumePreview } from "@/components/resume/resume-preview"
 import { Toolbar } from "@/components/resume/toolbar"
 import type { DraftState } from "@/lib/resume-draft"
+import { projectResume } from "@/lib/resume-display"
 import {
+  APP_TITLE,
+  DEFAULT_SECTION_TITLE,
   type ResumeData,
+  type SectionTitleSettings,
   type SectionType,
   THEMES,
 } from "@/lib/resume-types"
@@ -18,8 +22,17 @@ import { AiRequestSettings } from "@/components/resume/ai-request-settings"
 
 export default function Page() {
   const draft = useResumeDraft()
-  const { data, sections, themeId, layout, lang, fontScale, showPhoto } = draft.snapshot
+  const { data, sections, themeId, layout, lang, fontScale, showPhoto, showBirthDate = false } = draft.snapshot
   const ai = useAiRewrite(draft)
+  const content = useMemo(
+    () => projectResume({ data, sections, lang, showPhoto, showBirthDate }),
+    [data, sections, lang, showPhoto, showBirthDate],
+  )
+
+  useEffect(() => {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en"
+    document.title = APP_TITLE[lang]
+  }, [lang])
 
   const setField = <K extends keyof DraftState>(key: K, value: DraftState[K]) =>
     draft.edit((current) => Object.is(current[key], value) ? current : { ...current, [key]: value })
@@ -52,6 +65,14 @@ export default function Page() {
     }))
   }
 
+  const setSectionTitle = (type: SectionType, patch: Partial<SectionTitleSettings>) =>
+    draft.edit((current) => ({
+      ...current,
+      sections: current.sections.map((section) => section.type === type
+        ? { ...section, title: { ...(section.title ?? DEFAULT_SECTION_TITLE), ...patch } }
+        : section),
+    }))
+
   const resetDocumentSession = () => {
     ai.invalidate()
     setJd("")
@@ -66,10 +87,9 @@ export default function Page() {
   // 导出 PPT
   const handleExportPPT = () => {
     import("@/lib/export-ppt").then(({ exportToPPT }) => {
-      exportToPPT(data, theme,sections, layout);
-    });
-  };
-
+      void exportToPPT(content, theme, layout, lang)
+    })
+  }
 
   return (
     <div className="min-h-screen bg-muted/40" inert={draft.status.kind === "loading"}>
@@ -113,6 +133,9 @@ export default function Page() {
               lang={lang}
               showPhoto={showPhoto}
               onTogglePhoto={(value) => setField("showPhoto", value)}
+              showBirthDate={showBirthDate}
+              onToggleBirthDate={(value) => setField("showBirthDate", value)}
+              onChangeTitle={setSectionTitle}
               onReorder={reorder}
               onToggle={toggle}
               onRewriteSection={(section) => void ai.start(jd, section)}
@@ -125,13 +148,11 @@ export default function Page() {
         <section className="print-region w-full overflow-x-auto">
           <div className="mx-auto" style={{ width: '794px' }}>
             <ResumePreview
-              data={data}
+              content={content}
               theme={theme}
-              sections={sections}
               lang={lang}
               layout={layout}
               fontScale={fontScale}
-              showPhoto={showPhoto}
             />
           </div>
         </section>

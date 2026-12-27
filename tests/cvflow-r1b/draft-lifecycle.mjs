@@ -469,8 +469,8 @@ await run('photo-and-settings-changes-persist', async (ctx) => {
   const font = page.locator('input[type=range]');
   await font.focus();
   await font.press('End');
-  const work = page.locator('li[draggable=true]').filter({hasText:'工作经历'});
-  await work.getByRole('button',{name:'隐藏该模块'}).click();
+  const work = page.locator('li[draggable=true]').filter({hasText:'Work Experience'});
+  await work.getByRole('button',{name:'Hide this section'}).click();
   await status(page,'saved');
   const saved = await getState(page);
   assert.equal(saved.data.personal.photo,photo);

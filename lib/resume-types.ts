@@ -9,6 +9,7 @@ export type ThemeId =
   | "minimal"
 
 export type Lang = "zh" | "en"
+export const APP_TITLE = { zh: "通用简历生成器", en: "Resume Builder" }
 
 export type SectionType =
   | "intro"
@@ -234,7 +235,18 @@ export interface ResumeData {
 export interface SectionMeta {
   type: SectionType
   visible: boolean
+  title?: SectionTitleSettings
 }
+
+export interface SectionTitleSettings {
+  zh: string
+  en: string
+  visible: boolean
+}
+
+export const MAX_SECTION_TITLE_LENGTH = 48
+export const DEFAULT_SECTION_TITLE: SectionTitleSettings = { zh: "", en: "", visible: true }
+export const MONTH_PATTERN = /^\d{4,6}-(?:0[1-9]|1[0-2])$/
 
 /** Bilingual section titles rendered on the resume. */
 export const SECTION_TITLES: Record<SectionType, { zh: string; en: string }> = {
@@ -252,9 +264,10 @@ export const SECTION_TITLES: Record<SectionType, { zh: string; en: string }> = {
 /** Bilingual inline labels used inside the resume body. */
 export const RESUME_LABELS = {
   present: { zh: "至今", en: "Present" },
+  birthMonth: { zh: "出生年月", en: "Birth month" },
   gpa: { zh: "绩点", en: "GPA" },
   courses: { zh: "主修课程", en: "Courses" },
-  skills: { zh: "相关技能", en: "Skills" },
+  projectOutcomes: { zh: "项目成果", en: "Project outcomes" },
 }
 
 export const sectionTitle = (t: SectionType, lang: Lang) => SECTION_TITLES[t][lang]

@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { DEFAULT_SECTIONS, MOCK_DATA } from "./resume-mock"
-import { THEMES } from "./resume-types"
+import { MAX_SECTION_TITLE_LENGTH, MONTH_PATTERN, THEMES } from "./resume-types"
 
 export const DRAFT_KEY = "cvflow.resume.draft.v1"
 export const DRAFT_VERSION = 1
@@ -8,7 +8,8 @@ export const MAX_BACKUP_BYTES = 16 * 1024 * 1024
 
 const text = z.string().max(256 * 1024)
 const id = z.string().min(1).max(128).refine((value) => value.trim().length > 0)
-const month = z.string().regex(/^(?:\d{4,6}-(?:0[1-9]|1[0-2]))?$/)
+const month = z.string().refine((value) => value === "" || MONTH_PATTERN.test(value))
+const titleText = z.string().max(MAX_SECTION_TITLE_LENGTH)
 const range = { start: month, end: month, untilNow: z.boolean() }
 const photo = z.string().max(15 * 1024 * 1024).refine(
   (value) => value === "" || /^data:image\/[\w.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/.test(value),
@@ -39,6 +40,9 @@ const draftState = z.strictObject({
   sections: z.array(z.strictObject({
     type: z.enum(DEFAULT_SECTIONS.map((section) => section.type)),
     visible: z.boolean(),
+    // Older v1 snapshots omit display preferences. Their semantic defaults
+    // are resolved by the editor and display projection without rewriting storage.
+    title: z.strictObject({ zh: titleText, en: titleText, visible: z.boolean() }).optional(),
   })).length(DEFAULT_SECTIONS.length).refine(
     (sections) => new Set(sections.map((section) => section.type)).size === DEFAULT_SECTIONS.length,
   ),
@@ -47,6 +51,7 @@ const draftState = z.strictObject({
   lang: z.enum(["zh", "en"]),
   fontScale: z.number().min(0.8).max(1.3).multipleOf(0.05),
   showPhoto: z.boolean(),
+  showBirthDate: z.boolean().optional(),
 })
 
 const envelope = z.strictObject({ schemaVersion: z.literal(DRAFT_VERSION), state: draftState })
