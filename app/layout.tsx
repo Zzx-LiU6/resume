@@ -10,9 +10,8 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: APP_TITLE.zh,
-  description: '全功能自定义简历生成器：分栏 / 上下双布局、多主题配色、模块拖拽排序、A4 打印与 PDF 导出。',
-  generator: 'v0.app',
+  title: APP_TITLE,
+  description: 'CVFlow 提供实时预览、多主题、模块排序、A4 浏览器打印和可编辑 PPTX 导出。',
   icons: {
     icon: '/favicon.svg',
     apple: '/favicon.svg',

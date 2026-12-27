@@ -126,7 +126,7 @@ test('title languages, defaults, keyboard focus, literal characters, visibility 
     assert.equal(await sectionBody.evaluate((el) => el.offsetTop - el.closest('section').offsetTop), 0);
     await button(page, 'EN').click();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-    assert.equal(await page.title(), 'Resume Builder');
+    assert.equal(await page.title(), 'CVFlow');
     const english = await openSettings(page, 'Self Introduction');
     const englishTitle = titleInput(english);
     assert.equal(await englishTitle.inputValue(), '');
@@ -351,7 +351,7 @@ async function exportFiles(page, lang, name, expected, excluded) {
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: zh ? /^导出为 PPT/ : /^Export as PPT/ }).click();
   const download = await pending;
-  assert.equal(download.suggestedFilename(), zh ? '我的简历.pptx' : 'My Resume.pptx');
+  assert.equal(download.suggestedFilename(), zh ? 'CVFlow-合成姓名.pptx' : 'CVFlow-Synthetic Name.pptx');
   await download.saveAs(join(output, name + '.pptx'));
   await writeFile(join(output, name + '-expected.json'), JSON.stringify({ expected: [...new Set([...expected, ...titles])], excluded, text }, null, 2));
 }

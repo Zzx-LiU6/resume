@@ -11,19 +11,16 @@ const CONTACT_ICONS = { gender: User, birthMonth: CalendarDays, phone: Phone, em
 function ResumeSection({ section }: { section: ResumeDisplay["sections"][number] }) {
   const { type, title } = section
   return (
-    <section className="resume-section" data-resume-section={type}>
+    <section className={type === "skills" ? "resume-section resume-skills" : "resume-section"} data-resume-section={type}>
       {title && (
-        <h2
-          className="resume-section-title mb-2 font-bold tracking-wide wrap-anywhere"
-          style={{ fontSize: "0.8125em", color: "var(--accent)", borderBottom: "2px solid var(--line)", paddingBottom: "3px" }}
-        >
+        <h2 className="resume-section-title font-bold tracking-wide">
           {title}
         </h2>
       )}
       {"text" in section ? (
-        <p className="leading-relaxed whitespace-pre-wrap" style={{ fontSize: "0.75em" }}>{section.text}</p>
+        <p className="resume-body whitespace-pre-wrap">{section.text}</p>
       ) : (
-        <div className={`resume-entry-list ${type === "skills" ? "flex flex-wrap gap-1.5" : type === "awards" ? "flex flex-col gap-1" : "flex flex-col gap-2.5"}`}>
+        <div className={type === "skills" ? "resume-entry-list resume-skills-list" : "resume-entry-list flex flex-col"}>
           {section.entries.map((entry) => {
             const text = [
               entry.name, entry.secondary, entry.date,
@@ -34,41 +31,40 @@ function ResumeSection({ section }: { section: ResumeDisplay["sections"][number]
             return (
               <div
                 key={entry.id}
-                className={type === "skills" ? "resume-entry resume-entry-skill max-w-full rounded px-2 py-1" : "resume-entry"}
+                className={type === "skills" ? "resume-entry resume-entry-skill rounded px-2 py-1" : "resume-entry"}
                 data-compact={compact || undefined}
-                style={type === "skills" ? { background: "var(--tag-bg)", color: "var(--tag-ink)" } : undefined}
               >
                 {(entry.name || entry.secondary || entry.date) && (
                   <div className="resume-entry-head flex items-baseline justify-between gap-3">
                     {(entry.name || entry.secondary) && (
                       <div className="min-w-0">
-                        {entry.name && <span className="font-semibold" style={{ fontSize: "0.8125em" }}>{entry.name}</span>}
+                        {entry.name && <span className="resume-entry-name font-semibold">{entry.name}</span>}
                         {entry.secondary && (
-                          <span style={{ fontSize: "0.75em", color: "var(--subtle)" }}>
+                          <span className="resume-entry-secondary">
                             {entry.name && " · "}{entry.secondary}
                           </span>
                         )}
                       </div>
                     )}
                     {entry.date && (
-                      <span className="ml-auto shrink-0 tabular-nums" style={{ fontSize: "0.6875em", color: "var(--subtle)" }}>
+                      <span className="resume-entry-date ml-auto shrink-0 tabular-nums">
                         {entry.date}
                       </span>
                     )}
                   </div>
                 )}
                 {entry.paragraphs?.map((text, i) => (
-                  <p key={i} className="leading-relaxed whitespace-pre-wrap" style={{ fontSize: "0.75em" }}>{text}</p>
+                  <p key={i} className="resume-body whitespace-pre-wrap">{text}</p>
                 ))}
                 {entry.details?.map((text, i) => (
-                  <p key={i} className="leading-relaxed whitespace-pre-wrap" style={{ fontSize: "0.6875em", color: type === "skills" && !entry.name ? "var(--tag-ink)" : "var(--subtle)" }}>
+                  <p key={i} className="resume-detail whitespace-pre-wrap">
                     {text}
                   </p>
                 ))}
                 {!!entry.bullets?.length && (
-                  <ul className="resume-bullets mt-1 flex flex-col gap-0.5">
+                  <ul className="resume-bullets mt-1 flex flex-col">
                     {entry.bullets.map((text, i) => (
-                      <li key={i} className="flex gap-1.5 leading-relaxed" style={{ fontSize: "0.75em" }}>
+                      <li key={i} className="resume-body flex gap-1.5">
                         <span aria-hidden style={{ color: "var(--accent)" }}>•</span>
                         <span className="min-w-0 whitespace-pre-wrap">{text}</span>
                       </li>
@@ -96,6 +92,7 @@ export function ResumePreview({ content, theme, lang, layout, fontScale }: {
     "--theme-ink": theme.vars.ink,
     "--theme-subtle": theme.vars.subtle,
     "--theme-accent": theme.vars.accent,
+    "--theme-accent-text": theme.vars.accentText,
     "--theme-line": theme.vars.line,
     "--theme-tag-bg": theme.vars.tagBg,
     "--theme-tag-ink": theme.vars.tagInk,
@@ -119,7 +116,7 @@ export function ResumePreview({ content, theme, lang, layout, fontScale }: {
         <h1 className="font-bold leading-tight" style={{ fontSize: "1.625em" }}>{personal.fullName}</h1>
       )}
       {personal.jobIntention && (
-        <div className="mt-0.5 flex items-center gap-1.5 font-medium" style={{ fontSize: "0.8125em", color: "var(--accent)" }}>
+        <div className="resume-intention mt-0.5 flex items-center gap-1.5 font-medium">
           <Target aria-hidden className="shrink-0" style={{ width: "1em", height: "1em" }} />
           <span className="min-w-0">{personal.jobIntention}</span>
         </div>
@@ -132,7 +129,7 @@ export function ResumePreview({ content, theme, lang, layout, fontScale }: {
       {personal.contacts.map(({ type, text }) => {
         const Icon = CONTACT_ICONS[type]
         return (
-          <span key={type} className="flex min-w-0 max-w-full items-baseline gap-1" style={{ fontSize: "0.6875em", color: "var(--subtle)" }}>
+          <span key={type} className="resume-contact flex min-w-0 max-w-full items-baseline gap-1">
             <Icon aria-hidden className="shrink-0 self-start" style={{ width: "0.9em", height: "0.9em" }} />
             <span className="min-w-0">{text}</span>
           </span>
@@ -142,7 +139,7 @@ export function ResumePreview({ content, theme, lang, layout, fontScale }: {
   ) : null
 
   const sectionList = sections.length ? (
-    <div className="resume-sections flex flex-col gap-4">
+    <div className="resume-sections flex flex-col">
       {sections.map((section) => <ResumeSection key={section.type} section={section} />)}
     </div>
   ) : null
