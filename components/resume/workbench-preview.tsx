@@ -1,6 +1,7 @@
 "use client"
 
 import { useLayoutEffect, useRef, useState, type ComponentProps } from "react"
+import { flushSync } from "react-dom"
 import { FileText, Minus, Plus } from "lucide-react"
 import { ResumePreview } from "./resume-preview"
 
@@ -11,6 +12,7 @@ export function WorkbenchPreview({ allowZoom, ...props }: Omit<ComponentProps<ty
   const zh = lang === "zh"
   const viewport = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
+  const toolbar = useRef<HTMLDivElement>(null)
   const [zoomStep, setZoomStep] = useState(0)
   const [size, setSize] = useState({ fit: 1, width: 0, height: 0 })
   const { personal, sections } = content
@@ -42,6 +44,21 @@ export function WorkbenchPreview({ allowZoom, ...props }: Omit<ComponentProps<ty
     return () => observer.disconnect()
   }, [])
 
+  function changeZoom(update: (step: number) => number) {
+    const controls = toolbar.current
+    if (!allowZoom || !controls) return
+    const next = update(zoomStep)
+    if (zoomStep === next) return
+
+    const visibleTop = () => controls.getBoundingClientRect().top - (window.visualViewport?.offsetTop ?? 0)
+    const previousTop = visibleTop()
+    // Commit the new paper height and restore the anchor before another tap can land.
+    flushSync(() => setZoomStep(next))
+    // Round the endpoints separately so fractional layout pixels do not accumulate across taps.
+    const offset = Math.round(visibleTop()) - Math.round(previousTop)
+    if (offset) window.scrollBy({ top: offset, behavior: "instant" })
+  }
+
   const zoomed = allowZoom && zoomStep > 0
   const scale = size.fit * (zoomed ? zoomSteps[zoomStep] : 1)
   const zoomButton = "grid size-10 shrink-0 place-items-center rounded hover:bg-muted disabled:opacity-40"
@@ -67,14 +84,14 @@ export function WorkbenchPreview({ allowZoom, ...props }: Omit<ComponentProps<ty
           </div>
         )}
       </div>
-      <div className="workbench-zoom no-print" role="group" aria-label={zh ? "预览缩放" : "Preview zoom"}>
+      <div ref={toolbar} className="workbench-zoom no-print" role="group" aria-label={zh ? "预览缩放" : "Preview zoom"}>
         <button type="button" className={zoomButton} aria-label={zh ? "缩小预览" : "Zoom out"} disabled={zoomStep === 0}
-          onClick={() => setZoomStep(zoomStep - 1)}><Minus aria-hidden className="size-4" /></button>
+          onClick={() => changeZoom((step) => Math.max(0, step - 1))}><Minus aria-hidden className="size-4" /></button>
         <span className="min-w-10 text-center tabular-nums" aria-live="polite">{Math.round(scale * 100)}%</span>
         <button type="button" className={zoomButton} aria-label={zh ? "放大预览" : "Zoom in"} disabled={zoomStep === zoomSteps.length - 1}
-          onClick={() => setZoomStep(zoomStep + 1)}><Plus aria-hidden className="size-4" /></button>
+          onClick={() => changeZoom((step) => Math.min(zoomSteps.length - 1, step + 1))}><Plus aria-hidden className="size-4" /></button>
         <button type="button" className="min-h-10 rounded px-2.5 hover:bg-muted disabled:opacity-60" disabled={zoomStep === 0}
-          onClick={() => { setZoomStep(0); viewport.current?.scrollTo({ left: 0, behavior: "instant" }) }}>
+          onClick={() => { changeZoom(() => 0); viewport.current?.scrollTo({ left: 0, behavior: "instant" }) }}>
           {zh ? "适应宽度" : "Fit width"}
         </button>
       </div>

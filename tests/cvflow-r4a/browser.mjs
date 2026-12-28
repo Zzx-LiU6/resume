@@ -307,6 +307,49 @@ await run('tablet-and-landscape', async () => {
   return { measurements }
 })
 
+for (const width of [320, 390]) {
+  await run('zoom-anchor-' + width, () => scene({ width, saved: samples['bold-cross-page'].saved }, async (page) => {
+    await selectPreview(page)
+    await waitFit(page)
+    const toolbar = page.getByRole('group', { name: /^(预览缩放|Preview zoom)$/ })
+    const zoomIn = btn(toolbar, /^(放大预览|Zoom in)$/)
+    const zoomOut = btn(toolbar, /^(缩小预览|Zoom out)$/)
+    const reset = btn(toolbar, /^(适应宽度|Fit width)$/)
+    const paperWidth = () => page.locator('#resume-preview').evaluate((node) => node.getBoundingClientRect().width)
+    const fitWidth = await paperWidth()
+    await toolbar.scrollIntoViewIfNeeded()
+    const anchor = async () => (await toolbar.boundingBox()).y
+
+    async function repeatAtSamePoint(button, steps) {
+      const { x, y, width, height } = await button.boundingBox()
+      const initialTop = await anchor()
+      const deviations = []
+      for (const step of steps) {
+        await page.touchscreen.tap(x + width / 2, y + height / 2)
+        assert.ok(Math.abs(await paperWidth() - fitWidth * step) < 1)
+        const drift = Math.abs(await anchor() - initialTop)
+        deviations.push(drift)
+        assert.ok(drift <= 1, `Toolbar drifted ${drift}px at scale ${step}`)
+      }
+      return deviations
+    }
+
+    const zoomInDrift = await repeatAtSamePoint(zoomIn, [1.25, 1.5, 2, 2.5, 3])
+    await screen(page, width + '-anchor-zoomed')
+    const zoomOutDrift = await repeatAtSamePoint(zoomOut, [2.5, 2, 1.5, 1.25])
+    const resetDrift = await repeatAtSamePoint(reset, [1])
+    await screen(page, width + '-anchor-fit')
+
+    await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }))
+    const scrolled = await page.evaluate(() => window.scrollY)
+    assert.equal(scrolled, 500)
+    await page.setViewportSize({ width, height: 760 })
+    await page.evaluate(() => new Promise(requestAnimationFrame))
+    assert.equal(await page.evaluate(() => window.scrollY), scrolled)
+    return { zoomInDrift, zoomOutDrift, resetDrift }
+  }))
+}
+
 await run('long-preview-scroll-and-zoom', () => scene({ width: 390, saved: samples['bold-cross-page'].saved }, async (page) => {
   await selectPreview(page)
   await waitFit(page)
