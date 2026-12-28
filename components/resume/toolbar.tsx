@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Dialog } from "@base-ui/react/dialog"
-import { ChevronDown, Columns2, Download, FileText, FileType, Languages, LoaderCircle, Printer, Rows2, Sparkles, Type, RotateCcw, SlidersHorizontal, X } from "lucide-react"
+import { ChevronDown, Columns2, Download, FileText, FileType, Languages, LoaderCircle, Printer, Rows2, Sparkles, Type, RotateCcw, RotateCw, SlidersHorizontal, X } from "lucide-react"
 import { APP_TITLE, type Lang, type ThemeId, THEMES } from "@/lib/resume-types"
 import { cn } from "@/lib/utils"
 import { ExportFeedback } from "./export-feedback"
+import type { AiHistoryAction } from "./use-ai-rewrite"
 import type { ExportFormat, ExportStatus } from "./use-resume-export"
 
 export type LayoutMode = "split" | "stacked"
@@ -31,8 +32,8 @@ export function Toolbar({
   exportStatus,
   onRewriteWork,
   aiPhase,
-  canUndoRewrite,
-  onUndoRewrite,
+  historyAction,
+  onReplayRewrite,
   onCancelRewrite,
   saveIndicator,
 }: AppearanceProps & {
@@ -43,8 +44,8 @@ export function Toolbar({
   exportStatus: ExportStatus
   onRewriteWork: () => void
   aiPhase: "idle" | "loading" | "preview"
-  canUndoRewrite: boolean
-  onUndoRewrite: () => void
+  historyAction?: AiHistoryAction
+  onReplayRewrite: (action: AiHistoryAction) => void
   onCancelRewrite: () => void
   saveIndicator: ReactNode
 }) {
@@ -102,11 +103,11 @@ export function Toolbar({
             <AppearanceControls {...appearance} />
           </div>
           <AppearanceSheet {...appearance} />
-          {canUndoRewrite && (
-            <button type="button" onClick={onUndoRewrite} disabled={aiPhase !== "idle"}
+          {historyAction && aiPhase === "idle" && (
+            <button type="button" onClick={() => onReplayRewrite(historyAction)}
               className="workbench-ai-secondary flex items-center justify-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-60">
-              <RotateCcw className="h-4 w-4" />
-              {lang === "zh" ? "撤销润色" : "Undo polishing"}
+              {historyAction === "undo" ? <RotateCcw aria-hidden className="size-4" /> : <RotateCw aria-hidden className="size-4" />}
+              {historyAction === "undo" ? (zh ? "撤销润色" : "Undo polishing") : (zh ? "重做润色" : "Redo polishing")}
             </button>
           )}
           <button type="button" onClick={onRewriteWork} disabled={aiPhase !== "idle"}

@@ -1,7 +1,7 @@
 import { clearsBold, hasConflict, hasEditConflict, type AiEdit } from "@/lib/ai-edits"
 import { targetKey, type AiTarget } from "@/lib/ai-contract"
 import { sectionTitle, type Lang, type ResumeData, type SectionMeta, type SectionType } from "@/lib/resume-types"
-import type { AiNotice } from "./use-ai-rewrite"
+import type { AiNotice, AiRange } from "./use-ai-rewrite"
 
 const labels = {
   configuration: ["润色服务地址配置无效。", "The polishing service endpoint is misconfigured."],
@@ -32,14 +32,63 @@ export function AiFeedback({ notice, lang }: { notice: AiNotice; lang: Lang }) {
         ? `已应用 ${notice.count} 处建议。跳过 ${notice.hidden} 处隐藏模块建议、${notice.skipped} 处冲突。`
         : `Applied ${notice.count} suggestions. Skipped ${notice.hidden} hidden targets and ${notice.skipped} conflicts.`
     }
-  } else if (notice.kind === "undone") {
+  } else if (notice.kind === "undone" || notice.kind === "redone") {
+    const redo = notice.kind === "redone"
     message = zh
-      ? `已恢复 ${notice.count} 处，保留 ${notice.skipped} 处后续修改或已删除内容。`
-      : `Restored ${notice.count} fields. Preserved ${notice.skipped} later edits or deletions.`
+      ? (notice.count
+        ? `已${redo ? "重做" : "撤销"} ${notice.count} 处，跳过 ${notice.skipped} 处冲突或隐藏字段。`
+        : `无法${redo ? "重做" : "撤销"}。所有 ${notice.skipped} 个目标均已变更、删除或隐藏。`)
+      : (notice.count
+        ? `${redo ? "Redid" : "Restored"} ${notice.count} ${notice.count === 1 ? "field" : "fields"}. Skipped ${notice.skipped} conflicting or hidden fields.`
+        : `Nothing to ${redo ? "redo" : "undo"}. ${notice.skipped} skipped due to edits, deletion or hiding.`)
   } else {
     message = labels[notice.kind][zh ? 0 : 1]
   }
-  return <p role="status" className="no-print mx-auto max-w-[1600px] px-4 py-2 text-sm sm:px-6">{message}</p>
+  return (
+    <div className="no-print mx-auto max-w-[1600px] px-4 py-2 text-sm sm:px-6">
+      <p role="status">{message}</p>
+      {"range" in notice && <PolishRange key={notice.kind} range={notice.range} lang={lang} />}
+    </div>
+  )
+}
+
+function PolishRange({ range, lang }: { range: AiRange; lang: Lang }) {
+  const zh = lang === "zh"
+  const rows = [
+    ["sent", zh ? "已发送字段" : "Fields sent", range.sent],
+    ["suggested", zh ? "有有效修改建议" : "Fields with valid changes", range.suggested],
+    ["withoutChanges", zh ? "已发送但无有效修改建议" : "Sent without a valid change", range.sent - range.suggested],
+    ["hidden", zh ? "因模块隐藏未发送" : "Omitted because section was hidden", range.hidden],
+    ["empty", zh ? "因内容为空未发送" : "Omitted because content was blank", range.empty],
+  ] as const
+  const scope = range.section ? sectionTitle(range.section, lang) : (zh ? "全局润色" : "Full résumé polishing")
+  const mode = range.mode === "targeted" ? (zh ? "JD 定向" : "JD-targeted") : (zh ? "通用" : "General")
+  return (
+    <details className="mt-2 rounded-md border border-border px-3 text-xs">
+      <summary className="cursor-pointer rounded py-2 font-medium focus-visible:outline-2 focus-visible:outline-ring">
+        {zh ? "查看润色范围" : "View polishing scope"}
+      </summary>
+      <div className="space-y-2 pb-3">
+        <p className="font-medium">{scope} · {mode}</p>
+        <dl className="grid gap-1">
+          {rows.map(([key, label, count]) => (
+            <div key={key} className="flex items-start justify-between gap-3">
+              <dt>{label}</dt>
+              <dd data-ai-range={key} className="shrink-0 tabular-nums">{count}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="break-words text-muted-foreground">
+          {zh
+            ? "仅统计可润色字段，每个经历条目的要点列表计一项。隐藏模块优先计入隐藏，空白仅统计可见字段。未返回或与原文相同的值归入无有效修改建议，这一数字也包括未生成建议的其他情况。"
+            : "Only eligible fields count. Each experience bullet list counts as one field. Hidden fields count first, and blank counts cover visible fields. Missing or unchanged values count as sent without a valid change."}
+        </p>
+        <p className="text-muted-foreground">
+          {zh ? "无有效建议不能推断模型认为原文无需修改。" : "This count does not indicate whether the model judged that the original needed editing."}
+        </p>
+      </div>
+    </details>
+  )
 }
 
 function entryName(data: ResumeData, target: AiTarget) {
@@ -57,7 +106,8 @@ function valueText(value: AiTarget["value"]) {
   return typeof value === "string" ? value : value.map((line) => `• ${line}`).join("\n")
 }
 
-export function AiSuggestions({ edits, data, sections, excluded, lang, onConfirm, onCancel }: {
+export function AiSuggestions({ range, edits, data, sections, excluded, lang, onConfirm, onCancel }: {
+  range: AiRange
   edits: AiEdit[]
   data: ResumeData
   sections: SectionMeta[]
@@ -78,6 +128,13 @@ export function AiSuggestions({ edits, data, sections, excluded, lang, onConfirm
         <p className="mt-1 text-xs text-muted-foreground">
           {zh ? "请核对措辞与事实。确认后仅应用未冲突的字段。" : "Check the wording and facts. Only unchanged fields can receive suggestions."}
         </p>
+        <PolishRange range={range} lang={lang} />
+        {eligible < edits.length && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            {zh ? `当前可应用 ${eligible} 处，${edits.length - eligible} 处因冲突或隐藏将跳过。`
+              : `${eligible} ready to apply. ${edits.length - eligible} will be skipped due to conflicts or hidden sections.`}
+          </p>
+        )}
         <ul className="mt-2 max-h-80 space-y-3 overflow-y-auto">
           {edits.map((edit) => {
             const { before, after } = edit
