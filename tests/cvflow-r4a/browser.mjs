@@ -194,7 +194,7 @@ await run('appearance-and-tabs', () => {
     const trigger = btn(page, 'Appearance')
     const openingHeight = await page.locator('.resume-workspace').evaluate((workspace) => workspace.scrollHeight)
     await page.evaluate(() => { window.r4aPhoto = document.querySelector('#resume-preview img') })
-    const order = await page.locator('li[draggable=true]').allTextContents()
+    const order = await page.locator('li[data-section-id]').allTextContents()
     assert.equal(order.length, 9)
     await nameField(page).fill('Mobile state marker')
     const intro = btn(page, 'Self Introduction')
@@ -216,7 +216,7 @@ await run('appearance-and-tabs', () => {
     await selectEditor(page)
     assert.equal(await intro.getAttribute('aria-expanded'), 'true')
     assert.equal(await input.inputValue(), 'Mobile BOLD content')
-    assert.deepEqual(await page.locator('li[draggable=true]').allTextContents(), order)
+    assert.deepEqual(await page.locator('li[data-section-id]').allTextContents(), order)
     await page.evaluate(() => window.scrollTo(0, 0))
 
     const height = await page.locator('.resume-workspace').evaluate((workspace) => workspace.scrollHeight)

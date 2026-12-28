@@ -1,8 +1,8 @@
 "use client"
 
 import type React from "react"
-import { useRef, useState } from "react"
-import { ChevronDown, ImageIcon, Plus, Trash2, Upload, X } from "lucide-react"
+import { useState } from "react"
+import { ChevronDown, Plus, Trash2, X } from "lucide-react"
 import {
   type AwardItem,
   type EducationItem,
@@ -25,6 +25,7 @@ import type { AiSection } from "@/lib/ai-edits"
 import { Field, MonthRange, TextInput } from "./fields"
 import { BoldEditor } from "./bold-editor"
 import type { BulletBold } from "@/lib/resume-bold"
+import { PhotoControls } from "./photo-controls"
 import { SectionManager } from "./section-manager"
 import { cn } from "@/lib/utils"
 
@@ -191,6 +192,8 @@ export function EditPanel({
   lang,
   showPhoto,
   onTogglePhoto,
+  onSavePhoto,
+  documentRevision,
   showBirthDate,
   onToggleBirthDate,
   onChangeTitle,
@@ -207,10 +210,12 @@ export function EditPanel({
   lang: Lang
   showPhoto: boolean
   onTogglePhoto: (v: boolean) => void
+  onSavePhoto: (photo: string) => boolean
+  documentRevision: number
   showBirthDate: boolean
   onToggleBirthDate: (value: boolean) => void
   onChangeTitle: (type: SectionType, patch: Partial<SectionTitleSettings>) => void
-  onReorder: (from: number, to: number) => void
+  onReorder: (from: SectionType, to: SectionType) => void
   onToggle: (type: SectionType) => void
   onRewriteSection: (section: AiSection) => void
   rewriteBusy: boolean
@@ -270,15 +275,6 @@ export function EditPanel({
       </a>
     </div>
   )
-  const fileRef = useRef<HTMLInputElement>(null)
-
-  const onPhotoFile = (file?: File) => {
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => setData((d) => ({ ...d, personal: { ...d.personal, photo: String(reader.result) } }))
-    reader.readAsDataURL(file)
-  }
-
   // ---- generic array helpers ----
   const addTo = <K extends keyof ResumeData>(key: K, item: ResumeData[K] extends Array<infer U> ? U : never) =>
     setData((d) => ({ ...d, [key]: [...(d[key] as unknown[]), item] }) as ResumeData)
@@ -359,69 +355,9 @@ export function EditPanel({
           {zh ? "显示出生年月" : "Show birth month"}
         </label>
 
-        {/* ID photo toggle + upload */}
-        <div className="mt-4 border-t border-border pt-4">
-          <label className="flex cursor-pointer items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <ImageIcon className="h-4 w-4 text-muted-foreground" />
-              {lang === "zh" ? "显示证件照" : "Show ID photo"}
-            </span>
-            <span className="relative inline-flex">
-              <input
-                type="checkbox"
-                checked={showPhoto}
-                onChange={(e) => onTogglePhoto(e.target.checked)}
-                className="peer sr-only"
-              />
-              <span className="h-5 w-9 rounded-full bg-muted transition-colors peer-checked:bg-primary" />
-              <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-background shadow transition-transform peer-checked:translate-x-4" />
-            </span>
-          </label>
-
-          {showPhoto && (
-            <div className="mt-3 flex items-center gap-3">
-              {data.personal.photo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={data.personal.photo || "/placeholder.svg"}
-                  alt={zh ? "证件照预览" : "ID photo preview"}
-                  className="h-16 w-[52px] shrink-0 rounded border border-border object-cover"
-                />
-              ) : (
-                <div className="flex h-16 w-[52px] shrink-0 items-center justify-center rounded border border-dashed border-border text-muted-foreground">
-                  <ImageIcon className="h-5 w-5" />
-                </div>
-              )}
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  {zh ? "上传照片" : "Upload photo"}
-                </button>
-                {data.personal.photo && (
-                  <button
-                    type="button"
-                    onClick={() => setData((d) => ({ ...d, personal: { ...d.personal, photo: "" } }))}
-                    className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-destructive"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    {zh ? "移除" : "Remove"}
-                  </button>
-                )}
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => onPhotoFile(e.target.files?.[0])}
-                />
-              </div>
-            </div>
-          )}
-        </div>
+        <PhotoControls key={documentRevision} photo={data.personal.photo} visible={showPhoto} lang={lang}
+          onToggle={onTogglePhoto} onSave={onSavePhoto}
+          onDelete={() => setData((current) => ({ ...current, personal: { ...current.personal, photo: "" } }))} />
       </div>
 
       {/* Section manager */}
@@ -430,9 +366,10 @@ export function EditPanel({
           {lang === "zh" ? "模块管理" : "Sections"}
         </h2>
         <p className="mb-4 text-xs text-muted-foreground">
-          {lang === "zh" ? "拖动排序，点击眼睛图标显示 / 隐藏" : "Drag to reorder, click eye icon to show/hide"}
+          {lang === "zh" ? "拖动手柄或用键盘排序，点击眼睛图标显示 / 隐藏" : "Drag a handle or use the keyboard to reorder. Select the eye icon to show or hide."}
         </p>
         <SectionManager
+          key={documentRevision}
           sections={sections}
           lang={lang}
           canPlaceSections={canPlaceSections}
