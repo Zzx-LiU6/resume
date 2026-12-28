@@ -49,7 +49,7 @@ async function snapshot(page) {
 async function print(page, lang, name, background) {
   const count = await page.evaluate(() => window.r3bPrintCalls);
   await button(page, lang === 'en' ? 'Export' : '导出').click();
-  await page.getByRole('button', { name: /^(Export as PDF|导出为 PDF)/ }).click();
+  await page.getByRole('button', { name: /^(Browser printing|兼容打印|Export as PDF|导出为 PDF)/ }).click();
   assert.equal(await page.evaluate(() => window.r3bPrintCalls), count + 1);
   await page.pdf({ path: join(output, name + '.pdf'), preferCSSPageSize: true, printBackground: background });
 }

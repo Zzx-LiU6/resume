@@ -452,3 +452,14 @@
     widows: 2;
   }
 }
+
+/* A frozen, full-width preview for PDF measurement outside the workbench flow. */
+.pdf-measurement {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 210mm;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}

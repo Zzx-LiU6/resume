@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { BoldDocumentRevision } from "@/components/resume/bold-editor"
 import { EditPanel } from "@/components/resume/edit-panel"
 import { DraftControls } from "@/components/resume/draft-controls"
@@ -8,6 +8,7 @@ import { AiFeedback, AiSuggestions } from "@/components/resume/ai-suggestions"
 import { useAiRewrite } from "@/components/resume/use-ai-rewrite"
 import { useResumeDraft } from "@/components/resume/use-resume-draft"
 import { ResumePreview } from "@/components/resume/resume-preview"
+import { usePdfExport } from "@/components/resume/use-pdf-export"
 import { Toolbar } from "@/components/resume/toolbar"
 import type { DraftState } from "@/lib/resume-draft"
 import { projectResume } from "@/lib/resume-display"
@@ -26,6 +27,9 @@ export default function Page() {
   const draft = useResumeDraft()
   const { data, sections, themeId, layout, lang, fontScale, showPhoto, showBirthDate = false } = draft.snapshot
   const ai = useAiRewrite(draft)
+  const pdf = usePdfExport()
+  const pptTask = useRef(false)
+  const [pptBusy, setPptBusy] = useState(false)
   const content = useMemo(
     () => projectResume({ data, sections, lang, showPhoto, showBirthDate }),
     [data, sections, lang, showPhoto, showBirthDate],
@@ -90,16 +94,19 @@ export default function Page() {
     setJdSession((session) => session + 1)
   }
 
-  // 导出 PDF
-  const handleExportPDF = () => {
-    window.print()
-  }
+  const handlePrintPDF = () => window.print()
 
-  // 导出 PPT
-  const handleExportPPT = () => {
-    import("@/lib/export-ppt").then(({ exportToPPT }) => {
-      void exportToPPT(content, theme, layout, lang)
-    })
+  const handleExportPPT = async () => {
+    if (pdf.isBusy() || pptTask.current) return
+    pptTask.current = true
+    setPptBusy(true)
+    try {
+      const { exportToPPT } = await import("@/lib/export-ppt")
+      await exportToPPT(content, theme, layout, lang)
+    } finally {
+      pptTask.current = false
+      setPptBusy(false)
+    }
   }
 
   return (
@@ -113,8 +120,13 @@ export default function Page() {
         onLangChange={(value) => setField("lang", value)}
         fontScale={fontScale}
         onFontScaleChange={(value) => setField("fontScale", value)}
-        onExportPDF={handleExportPDF}
-        onExportPPT={handleExportPPT}
+        onExportPDF={() => { if (!pptTask.current) void pdf.start(draft.currentSnapshot()) }}
+        onPrintPDF={handlePrintPDF}
+        pdfStatus={pdf.status}
+        onCancelPDF={pdf.cancel}
+        onDismissPDF={pdf.dismiss}
+        pptBusy={pptBusy}
+        onExportPPT={() => void handleExportPPT()}
         onRewriteWork={() => void ai.start(jd)}
         aiPhase={ai.phase.kind}
         canUndoRewrite={ai.canUndo}

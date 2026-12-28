@@ -34,6 +34,7 @@ function ResumeSection({ section, narrow }: { section: ResumeDisplay["sections"]
                 key={entry.id}
                 className={type === "skills" ? "resume-entry resume-entry-skill rounded px-2 py-1" : "resume-entry"}
                 data-compact={compact || undefined}
+                data-resume-entry-id={entry.id}
               >
                 {(entry.name || entry.secondary || entry.date) && (
                   <div className="resume-entry-head flex items-baseline justify-between gap-3">
@@ -90,12 +91,13 @@ function SectionList({ sections, narrow = false }: { sections: ResumeDisplay["se
   )
 }
 
-export function ResumePreview({ content, theme, lang, layout, fontScale }: {
+export function ResumePreview({ content, theme, lang, layout, fontScale, id = "resume-preview" }: {
   content: ResumeDisplay
   theme: ResumeTheme
   lang: Lang
   layout: LayoutMode
   fontScale: number
+  id?: string
 }) {
   const cssVars = {
     "--theme-paper": theme.vars.paper,
@@ -139,7 +141,7 @@ export function ResumePreview({ content, theme, lang, layout, fontScale }: {
       {personal.contacts.map(({ type, text }) => {
         const Icon = CONTACT_ICONS[type]
         return (
-          <span key={type} className="resume-contact flex min-w-0 max-w-full items-baseline gap-1">
+          <span key={type} data-pdf-field={type} className="resume-contact flex min-w-0 max-w-full items-baseline gap-1">
             <Icon aria-hidden className="shrink-0 self-start" style={{ width: "0.9em", height: "0.9em" }} />
             <span className="min-w-0">{text}</span>
           </span>
@@ -154,7 +156,7 @@ export function ResumePreview({ content, theme, lang, layout, fontScale }: {
     const left = sections.filter(({ column }) => column === "left")
     const right = sections.filter(({ column }) => column === "right")
     return (
-      <div id="resume-preview" data-resume-layout={layout} data-resume-theme={theme.id} className="resume-preview resume-paper mx-auto flex shadow-lg" style={cssVars}>
+      <div id={id} data-resume-layout={layout} data-resume-theme={theme.id} className="resume-preview resume-paper mx-auto flex shadow-lg" style={cssVars}>
         {(hasPersonal || left.length > 0) && (
           <aside className="resume-sidebar flex w-[62mm] shrink-0 flex-col gap-[15px] px-[10mm] py-[14mm]" style={{ background: "var(--tag-bg)" }}>
             {hasPersonal && (
@@ -177,7 +179,7 @@ export function ResumePreview({ content, theme, lang, layout, fontScale }: {
   }
 
   return (
-    <div id="resume-preview" data-resume-layout={layout} data-resume-theme={theme.id} className="resume-preview resume-paper mx-auto px-[16mm] py-[14mm] shadow-lg" style={cssVars}>
+    <div id={id} data-resume-layout={layout} data-resume-theme={theme.id} className="resume-preview resume-paper mx-auto px-[16mm] py-[14mm] shadow-lg" style={cssVars}>
       {hasPersonal && (
         <header className="resume-entry flex items-start gap-4 border-b pb-3" style={{ borderColor: "var(--line)" }}>
           {photo}

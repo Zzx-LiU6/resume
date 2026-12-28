@@ -7,14 +7,18 @@
     "build": "next build && node -e \"require('node:fs').rmSync('out/index.txt', { force: true })\"",
     "start": "python3 -m http.server --bind 127.0.0.1 --directory out",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit --incremental false"
+    "typecheck": "next typegen && tsc --noEmit --incremental false",
+    "predev": "node scripts/build-pdf-worker.mjs",
+    "prebuild": "node scripts/build-pdf-worker.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "fontkit": "3.1.1",
     "lucide-react": "^1.16.0",
     "next": "16.4.5",
+    "pdfkit": "0.21.0",
     "pptxgenjs": "^4.0.1",
     "react": "^19",
     "react-dom": "^19",
@@ -27,6 +31,7 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "0.28.2",
     "eslint": "^9.39.0",
     "eslint-config-next": "16.4.5",
     "postcss": "^8.5",

@@ -20,7 +20,7 @@ const devOrigin = localOrigin(process.env.CV_AUDIT_DEV || 'http://127.0.0.1:3101
  await page.locator('header.no-print button').evaluateAll(bs=>bs.length);
  const exportBtn=page.locator('header.no-print button').filter({has:page.locator('svg.lucide-download')});
  await exportBtn.tap();
- const menu=page.getByRole('button',{name:/导出为 PDF/});
+ const menu=page.getByRole('button',{name:/^(兼容打印|导出为 PDF)/});
  await menu.waitFor();
  const menuRect=await menu.boundingBox();
  await page.screenshot({path:evidence+'/mobile-export-menu.png'});
