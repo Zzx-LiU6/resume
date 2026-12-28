@@ -19,7 +19,7 @@ try {
           await screenshot(paper(page), `${name}-preview.png`);
         }
         await button(page, lang === 'zh' ? '导出' : 'Export').click();
-        await page.getByRole('button', { name: /^(导出为 PDF|Export as PDF)/ }).click();
+        await page.getByRole('button', { name: /^(兼容打印|Browser printing|导出为 PDF|Export as PDF)/ }).click();
         assert.equal(await page.evaluate(() => window.r3bbPrintCalls), 1);
         await page.pdf({ path: join(output, name + '.pdf'), preferCSSPageSize: true, printBackground: true });
         assert.equal(await storage(page), before);

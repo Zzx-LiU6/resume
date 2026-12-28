@@ -1,0 +1,8 @@
+/pdf-fonts/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/pdf-fonts/manifest.json
+  Cache-Control: no-cache
+
+/pdf-worker.js
+  Cache-Control: no-cache

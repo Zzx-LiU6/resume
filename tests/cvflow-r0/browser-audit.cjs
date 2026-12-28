@@ -67,7 +67,7 @@ async function doCase(name,fn){encountered.add(name);if(selected.size&&!selected
 async function downloads(p,name){
  await p.evaluate(()=>{window.print=()=>{window.__auditPrintCalled=(window.__auditPrintCalled||0)+1;};});
  await click(p,'导出');
- await p.getByRole('button',{name:/导出为 PDF/}).click();
+ await p.getByRole('button',{name:/^(兼容打印|导出为 PDF)/}).click();
  assert.equal(await p.evaluate(()=>window.__auditPrintCalled),1);
  await p.evaluate(()=>document.fonts.ready.then(()=>true));
  await p.pdf({path:out+'/'+name+'.pdf',preferCSSPageSize:true,printBackground:true});

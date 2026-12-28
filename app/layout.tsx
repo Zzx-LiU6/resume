@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: APP_TITLE,
-  description: 'CVFlow 提供实时预览、多主题、模块排序、A4 浏览器打印和可编辑 PPTX 导出。',
+  description: 'CVFlow 提供实时预览、多主题、模块排序、A4 PDF、兼容打印和可编辑 PPTX 导出。',
   icons: {
     icon: '/favicon.svg',
     apple: '/favicon.svg',

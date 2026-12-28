@@ -185,7 +185,7 @@ async function print(page, name, expected, lang = 'en') {
   const stored = () => page.evaluate((key) => localStorage.getItem(key), draft.key);
   const initial = await stored();
   await button(page, lang === 'en' ? 'Export' : '导出').click();
-  await page.getByRole('button', { name: /^(Export as PDF|导出为 PDF)/ }).click();
+  await page.getByRole('button', { name: /^(Browser printing|兼容打印|Export as PDF|导出为 PDF)/ }).click();
   assert.equal(await page.evaluate(() => window.cvflowPrintCalls), 1);
   await page.pdf({ path: join(output, name + '.pdf'), preferCSSPageSize: true, printBackground: true });
   assert.equal(await stored(), initial);

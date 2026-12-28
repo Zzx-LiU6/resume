@@ -342,7 +342,7 @@ async function exportFiles(page, lang, name, expected, excluded) {
 
   await page.evaluate(() => { window.print = () => { window.r3aPrintCalls = (window.r3aPrintCalls ?? 0) + 1; }; });
   await button(page, zh ? '导出' : 'Export').click();
-  await page.getByRole('button', { name: zh ? /^导出为 PDF/ : /^Export as PDF/ }).click();
+  await page.getByRole('button', { name: zh ? /^(兼容打印|导出为 PDF)/ : /^(Browser printing|Export as PDF)/ }).click();
   assert.ok(await page.evaluate(() => window.r3aPrintCalls > 0));
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await paper(page).screenshot({ path: join(output, name + '-preview.png') });
@@ -390,7 +390,7 @@ test('390px touch editor can change a title and open the localized export menu',
     await showTitle(panel).tap();
     assert.equal(await heading(page, 'intro').count(), 0);
     await button(page, 'Export').tap();
-    assert.ok(await page.getByRole('button', { name: /^Export as PDF/ }).isVisible());
+    assert.ok(await page.getByRole('button', { name: /^(Browser printing|Export as PDF)/ }).isVisible());
     await page.screenshot({ path: join(output, 'mobile-390.png') });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
 ));
