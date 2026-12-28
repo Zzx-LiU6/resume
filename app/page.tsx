@@ -51,8 +51,11 @@ export default function Page() {
 
   const theme = useMemo(() => THEMES.find((t) => t.id === themeId) ?? THEMES[0], [themeId])
 
-  const reorder = (from: number, to: number) =>
+  const reorder = (source: SectionType, destination: SectionType) =>
     draft.edit((current) => {
+      const from = current.sections.findIndex((section) => section.type === source)
+      const to = current.sections.findIndex((section) => section.type === destination)
+      if (from < 0 || to < 0 || from === to) return current
       const next = [...current.sections]
       const [moved] = next.splice(from, 1)
       next.splice(to, 0, moved)
@@ -139,6 +142,8 @@ export default function Page() {
               onChangeColumn={setSectionColumn}
               lang={lang}
               showPhoto={showPhoto}
+              onSavePhoto={draft.savePhoto}
+              documentRevision={draft.revision}
               onTogglePhoto={(value) => setField("showPhoto", value)}
               showBirthDate={showBirthDate}
               onToggleBirthDate={(value) => setField("showBirthDate", value)}

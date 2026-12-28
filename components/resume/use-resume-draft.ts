@@ -162,6 +162,20 @@ export function useResumeDraft() {
     draft.timer = window.setTimeout(flush, SAVE_DELAY)
   }
 
+  const savePhoto = (photo: string) => {
+    const draft = book.current
+    if (!draft.ready || draft.guard || draft.revision !== view.revision) return false
+    const current = draft.snapshot
+    if (current.data.personal.photo === photo) return true
+    const next = { ...current, data: { ...current.data, personal: { ...current.data.personal, photo } } }
+    // Keep the current photo in the editor until the normal draft write succeeds.
+    if (!persist(next, draft.observed ?? null, false)) return false
+    cancel()
+    draft.snapshot = next
+    setView({ snapshot: next, revision: draft.revision })
+    return true
+  }
+
   const save = (confirmOverwrite: () => boolean) => {
     const draft = book.current
     try {
@@ -242,6 +256,7 @@ export function useResumeDraft() {
     status,
     edit,
     save,
+    savePhoto,
     load,
     clear,
     replace,
