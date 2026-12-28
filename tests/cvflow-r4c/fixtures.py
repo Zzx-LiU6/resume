@@ -16,6 +16,8 @@ def chunk(kind, payload):
 base = Image.new("RGB", (72, 48), "red")
 for name, fmt in (("small.jpg", "JPEG"), ("small.png", "PNG"), ("small.webp", "WEBP")):
     base.save(root / name, fmt)
+jpeg = (root / "small.jpg").read_bytes()
+(root / "over-10mib-padded.jpg").write_bytes(jpeg + bytes(10 * 1024 * 1024 - len(jpeg) + 1))
 
 alpha = Image.new("RGBA", (1600, 1000), (0, 0, 0, 0))
 ImageDraw.Draw(alpha).rectangle((250, 120, 1320, 780), fill=(20, 200, 80, 190))

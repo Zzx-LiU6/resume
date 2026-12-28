@@ -9,12 +9,15 @@ const messages = {
   processing: ["正在本地处理照片…", "Processing photo on this device…"],
   saved: ["照片已保存。", "Photo saved."],
   removed: ["照片已移除。", "Photo removed."],
+  read: ["无法读取选中的文件。原照片已保留。", "Could not read the selected file. The previous photo was kept."],
   size: ["照片超过 10 MiB。原照片已保留。", "The photo exceeds 10 MiB. The previous photo was kept."],
   pixels: ["照片超过 4000 万像素。原照片已保留。", "The photo exceeds 40 million pixels. The previous photo was kept."],
-  format: ["请选择格式与文件名一致的 JPEG、PNG 或 WebP 静态图片。原照片已保留。", "Choose a static JPEG, PNG or WebP with a matching file extension. The previous photo was kept."],
+  format: ["不支持此文件格式，请选择静态 JPEG、PNG 或 WebP。原照片已保留。", "Unsupported file format. Choose a static JPEG, PNG or WebP. The previous photo was kept."],
   animation: ["不支持动画图片。请选择静态照片。原照片已保留。", "Animated images are unsupported. Choose a static photo. The previous photo was kept."],
-  decode: ["无法读取或解码图片。原照片已保留。", "Could not read or decode the image. The previous photo was kept."],
+  structure: ["图片文件结构异常或不完整。原照片已保留。", "The image file is incomplete or malformed. The previous photo was kept."],
+  decode: ["浏览器无法解码此图片。原照片已保留。", "The browser could not decode this image. The previous photo was kept."],
   encode: ["无法压缩或编码照片。原照片已保留。", "Could not compress or encode the photo. The previous photo was kept."],
+  process: ["无法处理此图片。原照片已保留。", "Could not process this image. The previous photo was kept."],
   storage: ["无法保存新照片，请检查草稿存储状态后重试。原照片已保留。", "Could not save the new photo. Check the draft storage status and try again. The previous photo was kept."],
 } as const
 
@@ -41,11 +44,13 @@ export function PhotoControls({ photo, visible, lang, onToggle, onSave, onDelete
     const run = new AbortController()
     task.current = run
     setNotice("processing")
+    let failure: "process" | "storage" = "process"
     try {
       const photo = await processResumePhoto(file, run.signal)
+      failure = "storage"
       if (!run.signal.aborted) setNotice(onSave(photo) ? "saved" : "storage")
     } catch (error) {
-      if (!run.signal.aborted) setNotice(error instanceof PhotoError ? error.reason : "decode")
+      if (!run.signal.aborted) setNotice(error instanceof PhotoError ? error.reason : failure)
     } finally {
       if (task.current === run) task.current = null
     }

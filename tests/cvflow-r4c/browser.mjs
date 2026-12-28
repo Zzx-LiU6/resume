@@ -263,9 +263,14 @@ await scene('photo-format-and-compression',{}, async page => {
 
 function controlPhoto() {
   const decode = window.createImageBitmap.bind(window)
+  const arrayBuffer = File.prototype.arrayBuffer
   const toBlob = HTMLCanvasElement.prototype.toBlob
   const setItem = Storage.prototype.setItem
   window.r4cDecodeCount = 0
+  File.prototype.arrayBuffer = function() {
+    if (window.r4cReadError) return Promise.reject(new DOMException('simulated read error','NotReadableError'))
+    return arrayBuffer.call(this)
+  }
   window.createImageBitmap = function(bitmap, options) {
     window.r4cDecodeCount++
     if (window.r4cHold) {
@@ -294,7 +299,7 @@ await scene('photo-failures',{width:320,lang:'zh',setup:controlPhoto}, async pag
   await upload(page,'small.jpg')
   const original = await photoData(page)
   for (const [name,state] of [
-    ['over-10mib.png','size'],['over-40mp.png','pixels'],['fake.jpg','format'],
+    ['over-10mib.png','size'],['over-10mib-padded.jpg','size'],['over-40mp.png','pixels'],
     ['unsupported.svg','format'],['animated.gif','format'],['animated.png','animation'],['animated.webp','animation'],
   ]) {
     const reads = await page.evaluate(()=>window.r4cDecodeCount)
@@ -302,6 +307,13 @@ await scene('photo-failures',{width:320,lang:'zh',setup:controlPhoto}, async pag
     assert.equal(await page.evaluate(()=>window.r4cDecodeCount),reads)
     assert.equal(await photoData(page),original)
   }
+  await page.evaluate(()=>{window.r4cReadError=true})
+  const reads = await page.evaluate(()=>window.r4cDecodeCount)
+  await upload(page,'small.jpg','read')
+  assert.match(await page.locator('[data-photo-status=read]').innerText(),/无法读取选中的文件/)
+  assert.equal(await page.evaluate(()=>window.r4cDecodeCount),reads)
+  assert.equal(await photoData(page),original)
+  await page.evaluate(()=>{window.r4cReadError=false})
   await upload(page,'broken.png','decode')
   assert.match(await page.locator('[data-photo-status=decode]').innerText(),/原照片已保留/)
   await page.locator('[data-photo-status=decode]').scrollIntoViewIfNeeded()
@@ -315,7 +327,9 @@ await scene('photo-failures',{width:320,lang:'zh',setup:controlPhoto}, async pag
   assert.equal(await photoData(page),original)
   assert.equal((await stored(page)).data.personal.photo,original)
   await page.evaluate(()=>{window.r4cQuota=false})
-  await upload(page,'small.png')
+  await upload(page,'fake.jpg')
+  assert.ok((await photoData(page)).startsWith('data:image/png;base64,'))
+  assert.deepEqual(bytesOf(await photoData(page)),await originalBytes('small.png'))
   assert.notEqual(await photoData(page),original)
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320)
 })
@@ -452,7 +466,11 @@ await scene('actual-export',{saved:sortDraft,setup:gateWriter},async page=>{
   await page.evaluate(()=>{window.r4cPause=true})
   let job = await startExport(page,'pdf')
   await page.waitForFunction(()=>!!window.r4cResume)
-  await upload(page,'oriented-6.jpg')
+  const oriented = await originalBytes('oriented-6.jpg')
+  await photoInput(page).setInputFiles({
+    name:'portrait.JPG', mimeType:'image/pjpeg', buffer:Buffer.concat([oriented,Buffer.alloc(64)]),
+  })
+  await notice(page,'saved')
   await page.evaluate(()=>window.r4cResume())
   await finish(job,'frozen-transparent.pdf')
   await page.getByText('Show ID photo',{exact:true}).click()

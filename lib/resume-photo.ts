@@ -6,8 +6,8 @@ const JPEG_QUALITY = 0.88
 
 type Mime = "image/jpeg" | "image/png" | "image/webp"
 type Dimensions = { width: number; height: number }
-type Metadata = Dimensions & { mime: Mime; alpha: boolean }
-type PhotoFailure = "size" | "pixels" | "format" | "animation" | "decode" | "encode"
+type Metadata = Dimensions & { mime: Mime; alpha: boolean; end?: number }
+type PhotoFailure = "read" | "size" | "pixels" | "format" | "animation" | "structure" | "decode" | "encode"
 
 export class PhotoError extends Error {
   constructor(readonly reason: PhotoFailure) {
@@ -22,31 +22,39 @@ function matches(bytes: Uint8Array, offset: number, tag: string) {
   return true
 }
 
-function jpeg(data: DataView): Dimensions {
-  const size = data.byteLength
-  if (size < 4 || data.getUint16(size - 2) !== 0xffd9) throw new PhotoError("decode")
-
+function jpeg(bytes: Uint8Array, data: DataView): Dimensions & { end: number } {
   let dimensions: Dimensions | undefined
   let offset = 2
-  while (offset + 3 < size) {
-    if (data.getUint8(offset++) !== 0xff) break
-    while (offset < size && data.getUint8(offset) === 0xff) offset++
-    if (offset + 2 >= size) break
-    const marker = data.getUint8(offset++)
+  let inScan = false
+  let hasScan = false
+  while (offset < bytes.length) {
+    if (inScan) offset = bytes.indexOf(0xff, offset)
+    if (offset < 0 || bytes[offset++] !== 0xff) break
+    while (bytes[offset] === 0xff) offset++
+    if (offset >= bytes.length) break
+    const marker = bytes[offset++]
+    // Length-delimited metadata may contain its own JPEG. In a scan, skip stuffed
+    // bytes and restart markers so only the primary image's real EOI ends the file.
+    if (inScan && (marker === 0 || (marker >= 0xd0 && marker <= 0xd7))) continue
+    if (marker === 0x01) continue
+    if (marker === 0xd9 && dimensions && hasScan) return { ...dimensions, end: offset }
+    if (marker === 0 || (marker >= 0xd0 && marker <= 0xd9) || offset + 2 > bytes.length) break
     const length = data.getUint16(offset)
-    if (length < 2 || offset + length > size) break
-    if (marker === 0xda && dimensions) return dimensions
+    if (length < 2 || offset + length > bytes.length) break
     if ([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marker)) {
       if (length < 8 || dimensions) break
       dimensions = { height: data.getUint16(offset + 3), width: data.getUint16(offset + 5) }
     }
+    inScan = marker === 0xda
+    if (inScan && (!dimensions || length < 6)) break
+    hasScan ||= inScan
     offset += length
   }
-  throw new PhotoError("decode")
+  throw new PhotoError("structure")
 }
 
 function png(bytes: Uint8Array, data: DataView): Metadata {
-  if (bytes.length < 33 || data.getUint32(8) !== 13 || !matches(bytes, 12, "IHDR")) throw new PhotoError("decode")
+  if (bytes.length < 33 || data.getUint32(8) !== 13 || !matches(bytes, 12, "IHDR")) throw new PhotoError("structure")
   const width = data.getUint32(16)
   const height = data.getUint32(20)
   let alpha = [4, 6].includes(bytes[25])
@@ -67,11 +75,11 @@ function png(bytes: Uint8Array, data: DataView): Metadata {
       break
     }
   }
-  throw new PhotoError("decode")
+  throw new PhotoError("structure")
 }
 
 function webp(bytes: Uint8Array, data: DataView): Metadata {
-  if (data.getUint32(4, true) + 8 !== bytes.length) throw new PhotoError("decode")
+  if (data.getUint32(4, true) + 8 !== bytes.length) throw new PhotoError("structure")
   let image: Dimensions | undefined
   let extended: Dimensions | undefined
   let alpha = false
@@ -82,7 +90,7 @@ function webp(bytes: Uint8Array, data: DataView): Metadata {
     const length = data.getUint32(offset + 4, true)
     const payload = offset + 8
     offset = payload + length + (length % 2)
-    if (offset > bytes.length) throw new PhotoError("decode")
+    if (offset > bytes.length) throw new PhotoError("structure")
     if (matches(bytes, type, "ANIM") || matches(bytes, type, "ANMF")) throw new PhotoError("animation")
     if (matches(bytes, type, "VP8X") && length === 10) {
       if (bytes[payload] & 2) throw new PhotoError("animation")
@@ -90,11 +98,11 @@ function webp(bytes: Uint8Array, data: DataView): Metadata {
       extended = { width: size24(payload + 4), height: size24(payload + 7) }
     }
     if (matches(bytes, type, "VP8 ") && length >= 10 && matches(bytes, payload + 3, "\x9d\x01\x2a")) {
-      if (image) throw new PhotoError("decode")
+      if (image) throw new PhotoError("structure")
       image = { width: data.getUint16(payload + 6, true) & 0x3fff, height: data.getUint16(payload + 8, true) & 0x3fff }
     }
     if (matches(bytes, type, "VP8L") && length >= 5 && bytes[payload] === 0x2f) {
-      if (image) throw new PhotoError("decode")
+      if (image) throw new PhotoError("structure")
       const bits = data.getUint32(payload + 1, true)
       image = { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 }
       alpha ||= Boolean(bits & (1 << 28))
@@ -102,7 +110,7 @@ function webp(bytes: Uint8Array, data: DataView): Metadata {
     if (matches(bytes, type, "ALPH")) alpha = true
   }
   if (!image || offset !== bytes.length || (extended && (extended.width !== image.width || extended.height !== image.height))) {
-    throw new PhotoError("decode")
+    throw new PhotoError("structure")
   }
   return { mime: "image/webp", ...image, alpha }
 }
@@ -110,23 +118,15 @@ function webp(bytes: Uint8Array, data: DataView): Metadata {
 function metadata(buffer: ArrayBuffer): Metadata {
   const bytes = new Uint8Array(buffer)
   const data = new DataView(buffer)
-  if (matches(bytes, 0, "\xff\xd8\xff")) return { mime: "image/jpeg", ...jpeg(data), alpha: false }
+  if (matches(bytes, 0, "\xff\xd8\xff")) return { mime: "image/jpeg", ...jpeg(bytes, data), alpha: false }
   if (matches(bytes, 0, "\x89PNG\r\n\x1a\n")) return png(bytes, data)
   if (matches(bytes, 0, "RIFF") && matches(bytes, 8, "WEBP")) return webp(bytes, data)
   throw new PhotoError("format")
 }
 
-function validateDimensions({ width, height }: Dimensions) {
-  if (!width || !height) throw new PhotoError("decode")
+function validateDimensions({ width, height }: Dimensions, invalid: "structure" | "decode") {
+  if (!width || !height) throw new PhotoError(invalid)
   if (width * height > MAX_PIXELS) throw new PhotoError("pixels")
-}
-
-function validateFilename(file: File, mime: Mime) {
-  const extension = /\.([^.]+)$/.exec(file.name.toLowerCase())?.[1]
-  const extensions = { "image/jpeg": ["jpg", "jpeg"], "image/png": ["png"], "image/webp": ["webp"] }
-  if ((extension && !extensions[mime].includes(extension))
-    || (file.type && file.type !== "application/octet-stream" && file.type !== mime
-      && !(mime === "image/jpeg" && file.type === "image/jpg"))) throw new PhotoError("format")
 }
 
 async function encode(image: ImageBitmap, possibleAlpha: boolean) {
@@ -174,12 +174,18 @@ function dataUrl(blob: Blob, signal: AbortSignal) {
 
 export async function processResumePhoto(file: File, signal: AbortSignal) {
   if (file.size > MAX_PHOTO_BYTES) throw new PhotoError("size")
-  const bytes = await file.arrayBuffer()
+  let bytes: ArrayBuffer
+  try {
+    bytes = await file.arrayBuffer()
+  } catch {
+    signal.throwIfAborted()
+    throw new PhotoError("read")
+  }
   signal.throwIfAborted()
   const info = metadata(bytes)
-  validateFilename(file, info.mime)
-  validateDimensions(info)
-  const input = new Blob([bytes], { type: info.mime })
+  validateDimensions(info, "structure")
+  // Use the detected type and retain only the complete JPEG image, without trailing data.
+  const input = new Blob([new Uint8Array(bytes, 0, info.end ?? bytes.byteLength)], { type: info.mime })
   let image: ImageBitmap
   try {
     image = await createImageBitmap(input, { imageOrientation: "from-image" })
@@ -190,7 +196,7 @@ export async function processResumePhoto(file: File, signal: AbortSignal) {
   let output: Blob
   try {
     signal.throwIfAborted()
-    validateDimensions(image)
+    validateDimensions(image, "decode")
     const small = input.size <= KEEP_ORIGINAL_BYTES && Math.max(image.width, image.height) <= MAX_EDGE
     output = small ? input : await encode(image, info.alpha)
   } finally {
