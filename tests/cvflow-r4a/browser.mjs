@@ -325,6 +325,7 @@ await run('long-preview-scroll-and-zoom', () => scene({ width: 390, saved: sampl
   assert.ok(enlarged.paper.cssWidth === fit.paper.cssWidth)
   const viewport = page.locator('.workbench-preview-viewport')
   const session = await page.context().newCDPSession(page)
+  await page.evaluate(() => window.scrollTo(0, 0))
   const bounds = await viewport.boundingBox()
   const x = Math.round(bounds.x + bounds.width * 0.7)
   const y = Math.round(bounds.y + 100)
