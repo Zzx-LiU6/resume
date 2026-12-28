@@ -257,12 +257,15 @@ export function EditPanel({
   }
   const rewriteAction = (section: AiSection) => (
     <div className="mb-3 flex flex-wrap items-center gap-2">
-      <button type="button" disabled={rewriteBusy} onClick={() => onRewriteSection(section)}
+      <button type="button" disabled={rewriteBusy} aria-describedby="ai-data-summary" onClick={() => onRewriteSection(section)}
         aria-label={lang === "zh" ? `AI 润色：${sectionTitle(section, lang)}` : `Polish ${sectionTitle(section, lang)} with AI`}
         className="rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-muted disabled:opacity-60">
         {lang === "zh" ? "AI 润色此模块" : "Polish this section with AI"}
       </button>
-      <a href="#ai-privacy-note" className="text-xs text-muted-foreground underline underline-offset-2">
+      <a href="#ai-privacy-note" className="text-xs text-muted-foreground underline underline-offset-2" onClick={() => {
+        const privacy = document.getElementById("ai-privacy-note")
+        if (privacy instanceof HTMLDetailsElement) privacy.open = true
+      }}>
         {lang === "zh" ? "AI 隐私说明" : "AI privacy notice"}
       </a>
     </div>
@@ -303,7 +306,7 @@ export function EditPanel({
         <p className="mb-4 text-xs text-muted-foreground">
           {lang === "zh" ? "固定于简历顶部，不可拖动或隐藏" : "Fixed at resume top, cannot drag or hide"}
         </p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="editor-field-grid grid grid-cols-1 gap-3">
           <Field label={lang === "zh" ? "姓名" : "Full Name"}>
             <TextInput
               value={data.personal.fullName}
@@ -342,7 +345,7 @@ export function EditPanel({
               onChange={(e) => setData((d) => ({ ...d, personal: { ...d.personal, city: e.target.value } }))}
             />
           </Field>
-          <Field label={lang === "zh" ? "求职意向" : "Job Intention"} className="sm:col-span-2">
+          <Field label={lang === "zh" ? "求职意向" : "Job Intention"} className="col-span-full">
             <TextInput
               value={data.personal.jobIntention}
               onChange={(e) => setData((d) => ({ ...d, personal: { ...d.personal, jobIntention: e.target.value } }))}
@@ -457,7 +460,7 @@ export function EditPanel({
         <div className="flex flex-col gap-3">
           {data.education.map((edu) => (
             <EntryCard lang={lang} key={edu.id} title={edu.school || (lang === "zh" ? "新增院校" : "New School")} onDelete={() => removeFrom("education", edu.id)}>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="editor-field-grid grid grid-cols-1 gap-3">
                 <Field label={lang === "zh" ? "学校" : "School"}>
                   <TextInput value={edu.school} onChange={(e) => patchIn("education", edu.id, { school: e.target.value })} />
                 </Field>
@@ -519,7 +522,7 @@ export function EditPanel({
         <div className="flex flex-col gap-3">
           {data.project.map((p) => (
             <EntryCard lang={lang} key={p.id} title={p.name || (lang === "zh" ? "新增项目" : "New Project")} onDelete={() => removeFrom("project", p.id)}>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="editor-field-grid grid grid-cols-1 gap-3">
                 <Field label={lang === "zh" ? "项目名称" : "Project Name"}>
                   <TextInput value={p.name} onChange={(e) => patchIn("project", p.id, { name: e.target.value })} />
                 </Field>
@@ -594,7 +597,7 @@ export function EditPanel({
           {data.awards.map((a) => (
             <EntryCard lang={lang} key={a.id} title={a.name || (lang === "zh" ? "新增奖项" : "New Award")}
               onDelete={() => removeFrom("awards", a.id)}>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="editor-field-grid grid grid-cols-1 gap-3">
                 <BoldEditor value={a.name} ranges={a.nameBold} label={lang === "zh" ? "奖项名称" : "Award Name"}
                   lang={lang} rows={1} compact
                   onEdit={(value, bold) => patchIn("awards", a.id, { name: value, nameBold: bold })} />
@@ -665,7 +668,7 @@ function ExperienceSection({
         {items.map((it) => (
           <EntryCard lang={lang} key={it.id} title={it.org || (lang === "zh" ? "新增经历" : "New Entry")}
             onDelete={() => onDelete(it.id)}>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="editor-field-grid grid grid-cols-1 gap-3">
               <Field label={label}>
                 <TextInput value={it.org} onChange={(e) => onPatch(it.id, { org: e.target.value })} />
               </Field>

@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState } from "react"
 import { BoldDocumentRevision } from "@/components/resume/bold-editor"
 import { EditPanel } from "@/components/resume/edit-panel"
-import { DraftControls } from "@/components/resume/draft-controls"
+import { DraftControls, DraftSaveIndicator } from "@/components/resume/draft-controls"
 import { AiFeedback, AiSuggestions } from "@/components/resume/ai-suggestions"
 import { useAiRewrite } from "@/components/resume/use-ai-rewrite"
 import { useResumeDraft } from "@/components/resume/use-resume-draft"
-import { ResumePreview } from "@/components/resume/resume-preview"
+import { Workbench } from "@/components/resume/workbench"
+import { WorkbenchPreview } from "@/components/resume/workbench-preview"
 import { useResumeExport } from "@/components/resume/use-resume-export"
 import { Toolbar } from "@/components/resume/toolbar"
 import type { DraftState } from "@/lib/resume-draft"
@@ -115,6 +116,7 @@ export default function Page() {
         canUndoRewrite={ai.canUndo}
         onUndoRewrite={ai.undo}
         onCancelRewrite={ai.cancel}
+        saveIndicator={<DraftSaveIndicator status={draft.status} lang={lang} />}
       />
 
       <AiRequestSettings key={jdSession} jd={jd} onChange={setJd} lang={lang}
@@ -125,48 +127,31 @@ export default function Page() {
         <AiSuggestions edits={ai.phase.edits} data={data} sections={sections} excluded={ai.phase.excluded} lang={lang} onConfirm={ai.confirm} onCancel={ai.cancel} />
       )}
 
-      <main className="mx-auto flex max-w-[1600px] flex-col gap-6 p-4 sm:p-6 lg:flex-row">
-        {/* 编辑区 */}
-        <section className="no-print w-full min-w-0 lg:w-[440px] lg:shrink-0">
-          <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-2">
-            <div className="mb-4">
-              <DraftControls draft={draft} lang={lang} onReplace={resetDocumentSession} onClear={ai.invalidate} />
-            </div>
-            <BoldDocumentRevision.Provider value={draft.revision}>
-              <EditPanel
-                data={data}
-                setData={setData}
-                sections={sections}
-                canPlaceSections={layout === "split"}
-                onChangeColumn={setSectionColumn}
-                lang={lang}
-                showPhoto={showPhoto}
-                onTogglePhoto={(value) => setField("showPhoto", value)}
-                showBirthDate={showBirthDate}
-                onToggleBirthDate={(value) => setField("showBirthDate", value)}
-                onChangeTitle={setSectionTitle}
-                onReorder={reorder}
-                onToggle={toggle}
-                onRewriteSection={(section) => void ai.start(jd, section)}
-                rewriteBusy={ai.phase.kind !== "idle"}
-              />
-            </BoldDocumentRevision.Provider>
-          </div>
-        </section>
-
-        {/* 预览区 */}
-        <section className="print-region w-full overflow-x-auto">
-          <div className="resume-preview-frame mx-auto w-[794px]">
-            <ResumePreview
-              content={content}
-              theme={theme}
+      <Workbench lang={lang}
+        draftControls={<DraftControls draft={draft} lang={lang} onReplace={resetDocumentSession} onClear={ai.invalidate} />}
+        editor={
+          <BoldDocumentRevision.Provider value={draft.revision}>
+            <EditPanel
+              data={data}
+              setData={setData}
+              sections={sections}
+              canPlaceSections={layout === "split"}
+              onChangeColumn={setSectionColumn}
               lang={lang}
-              layout={layout}
-              fontScale={fontScale}
+              showPhoto={showPhoto}
+              onTogglePhoto={(value) => setField("showPhoto", value)}
+              showBirthDate={showBirthDate}
+              onToggleBirthDate={(value) => setField("showBirthDate", value)}
+              onChangeTitle={setSectionTitle}
+              onReorder={reorder}
+              onToggle={toggle}
+              onRewriteSection={(section) => void ai.start(jd, section)}
+              rewriteBusy={ai.phase.kind !== "idle"}
             />
-          </div>
-        </section>
-      </main>
+          </BoldDocumentRevision.Provider>
+        }
+        preview={(desktop) => <WorkbenchPreview content={content} theme={theme} lang={lang} layout={layout} fontScale={fontScale} allowZoom={!desktop} />}
+      />
     </div>
   )
 }

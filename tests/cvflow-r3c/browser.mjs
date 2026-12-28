@@ -234,9 +234,20 @@ try {
 }
 
 async function backup(page, lang = 'en') {
+  const current = await page.locator('.workbench-draft').count()
   const pending = page.waitForEvent('download')
-  await button(page, lang === 'en' ? 'Export JSON' : '导出 JSON').click()
+  await button(page, lang === 'en' ? (current ? 'Export JSON backup' : 'Export JSON') : (current ? 'JSON 备份' : '导出 JSON')).click()
   return JSON.parse(await readFile(await (await pending).path(), 'utf8')).state
+}
+
+async function draftAction(page, action) {
+  const more = button(page, 'More draft actions')
+  if (await more.count()) {
+    await more.click()
+    await page.getByRole('menuitem', { name: action === 'clear' ? 'Clear local draft' : 'Load local draft', exact: true }).click()
+  } else {
+    await button(page, action === 'clear' ? 'Clear Draft' : 'Load Draft').click()
+  }
 }
 
 async function savePdf(page, basename, source) {
@@ -366,7 +377,7 @@ async function snapshotCases() {
           assert.equal(await page.getByRole('textbox', { name: /Full Name/i }).inputValue(), '')
         } else if (change === 'clear') {
           page.once('dialog', dialog => dialog.accept())
-          await button(page, 'Clear Draft').click()
+          await draftAction(page, 'clear')
           await page.locator('[data-draft-status="cleared"]').waitFor()
         } else if (change === 'ai') {
           await button(page, 'Polish with AI').click()
@@ -377,7 +388,7 @@ async function snapshotCases() {
           if (change === 'load') {
             await page.evaluate(([key, data]) => localStorage.setItem(key, JSON.stringify(data)),
               [draft.key, { ...saved, state: incoming }])
-            await button(page, 'Load Draft').click()
+            await draftAction(page, 'load')
           } else {
             await page.getByLabel('Choose JSON backup').setInputFiles({
               name: 'replacement.json', mimeType: 'application/json',
