@@ -349,7 +349,7 @@ async function exportFiles(page, lang, name, expected, excluded) {
   await page.pdf({ path: join(output, name + '.pdf'), preferCSSPageSize: true, printBackground: true });
   await button(page, zh ? '导出' : 'Export').click();
   const pending = page.waitForEvent('download');
-  await page.getByRole('button', { name: zh ? /^导出为 PPT/ : /^Export as PPT/ }).click();
+  await page.getByRole('button', { name: zh ? /^PPTX 演示文稿/ : /^PPTX presentation/ }).click();
   const download = await pending;
   assert.equal(download.suggestedFilename(), zh ? 'CVFlow-合成姓名.pptx' : 'CVFlow-Synthetic Name.pptx');
   await download.saveAs(join(output, name + '.pptx'));

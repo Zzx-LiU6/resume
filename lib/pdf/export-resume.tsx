@@ -1,6 +1,4 @@
-import { flushSync } from "react-dom"
-import { createRoot } from "react-dom/client"
-import { ResumePreview } from "@/components/resume/resume-preview"
+import { measureResume } from "@/lib/resume-export/measurement"
 import type { DraftState } from "@/lib/resume-draft"
 import { projectResume } from "@/lib/resume-display"
 import { resumeExportFilename } from "@/lib/resume-export-filename"
@@ -29,43 +27,14 @@ export function createPdfExporter() {
       const fonts = await loadManifest(signal)
       signal.throwIfAborted()
 
-      const host = document.createElement("div")
-      host.className = "pdf-measurement no-print"
-      host.setAttribute("aria-hidden", "true")
-      host.inert = true
-      host.lang = snapshot.lang === "zh" ? "zh-CN" : "en"
-      document.body.append(host)
-      const root = createRoot(host)
-      let mounted = true
-      const cleanup = () => {
-        if (!mounted) return
-        mounted = false
-        try {
-          root.unmount()
-        } finally {
-          host.remove()
-        }
-      }
-      const cleanupAfterAbort = () => queueMicrotask(cleanup)
-      signal.addEventListener("abort", cleanupAfterAbort, { once: true })
-
-      let plan
-      try {
-        flushSync(() => root.render(
-          <ResumePreview id="resume-pdf-measurement" content={content} theme={theme}
-            lang={snapshot.lang} layout={snapshot.layout} fontScale={snapshot.fontScale} />,
-        ))
-        const paper = host.querySelector<HTMLElement>(".resume-paper")!
+      const plan = await measureResume("resume-pdf-measurement", snapshot, content, theme, signal, async (paper) => {
         const scan = await scanFonts(paper, fonts, signal)
         await Promise.all([writer.prepare(signal), activateFaces(scan.selected, fonts, signal)])
         paper.style.fontFamily = pdfFontStack
         await Promise.all([...paper.querySelectorAll("img")].map((image) => image.decode()))
         signal.throwIfAborted()
-        plan = await makeLayout(paper, theme.vars, name, fonts, scan, signal)
-      } finally {
-        signal.removeEventListener("abort", cleanupAfterAbort)
-        cleanup()
-      }
+        return makeLayout(paper, theme.vars, name, fonts, scan, signal)
+      })
       signal.throwIfAborted()
       const blob = await writer.write(plan, fonts, signal)
       signal.throwIfAborted()

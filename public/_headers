@@ -6,3 +6,9 @@
 
 /pdf-worker.js
   Cache-Control: no-cache
+
+/pptx-worker.js
+  Cache-Control: no-cache
+
+/pptx-writer.js
+  Cache-Control: no-cache

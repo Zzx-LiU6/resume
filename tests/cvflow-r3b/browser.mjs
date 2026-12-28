@@ -123,7 +123,7 @@ async function scenario(name, sample) {
     if (!captureOnly && ['ordinary-zh-split', 'ordinary-en-stacked'].includes(name)) {
       const completion = page.waitForEvent('download');
       await button(page, lang === 'en' ? 'Export' : '导出').click();
-      await page.getByRole('button', { name: /^(Export as PPT|导出为 PPT)/ }).click();
+      await page.getByRole('button', { name: /^(PPTX presentation|PPTX 演示文稿)/ }).click();
       await (await completion).saveAs(join(output, name + '.pptx'));
       assert.ok((await readFile(join(output, name + '.pptx'))).subarray(0, 2).equals(Buffer.from('PK')));
     }

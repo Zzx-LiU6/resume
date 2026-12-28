@@ -2,6 +2,7 @@
 import argparse
 import importlib.util
 import json
+import re
 from pathlib import Path
 import sys
 import unicodedata
@@ -85,10 +86,12 @@ def inspect_pptx(folder):
     for case in json.loads((folder / "pptx-expected.json").read_text()):
         with zipfile.ZipFile(folder / case["filename"]) as pkg:
             assert pkg.testzip() is None
-            slide = ET.fromstring(pkg.read("ppt/slides/slide1.xml"))
-            shapes = slide.findall(".//p:sp", NS)
+            slides = [ET.fromstring(pkg.read(name)) for name in pkg.namelist()
+                      if re.fullmatch(r"ppt/slides/slide[0-9]+\.xml", name)]
+            shapes = [shape for slide in slides for shape in slide.findall(".//p:sp", NS)]
             boxes = [shape.find("p:txBody", NS) for shape in shapes]
-            text = "\n".join(node.text or "" for node in slide.findall(".//a:t", NS))
+            text = "\n".join("".join(node.text or "" for node in box.findall(".//a:t", NS))
+                             for box in boxes if box is not None)
             assert all(text.count(marker) == 1 for marker in case["markers"])
             assert not any(token in text for token in ("<strong>", "</strong>", "<b>", "</b>"))
             assert any(box is None for box in boxes)

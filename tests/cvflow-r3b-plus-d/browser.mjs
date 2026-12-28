@@ -84,7 +84,7 @@ async function scene(saved, fn, options={}) {
           }
           if (verification.cancelOnWrite) {
             verification.cancelOnWrite=false
-            setTimeout(()=>[...document.querySelectorAll('button')].find(el=>el.textContent==='Cancel PDF export')?.click(),10)
+            setTimeout(()=>[...document.querySelectorAll('button')].find(el=>el.getAttribute('aria-label')==='Cancel PDF export')?.click(),10)
           }
         }
         return super.postMessage(data,options)
@@ -120,7 +120,7 @@ const pdfButton = (page,lang) => button(page,lang==='zh'?'导出 PDF':'Export PD
 const menu = (page,lang) => button(page,lang==='zh'?'导出':'Export')
 const cancelButton = (page,lang) => button(page,lang==='zh'?'取消 PDF 导出':'Cancel PDF export')
 const printButton = (page,lang) => button(page,lang==='zh'?'兼容打印':'Browser printing')
-const busy = page => page.getByRole('button',{name:/^(正在生成 PDF…|Generating PDF…)$/})
+const busy = page => page.locator('header button[aria-busy=true]')
 const state = page => page.evaluate(()=>window.cvDTest)
 const cleanMeasurement = async page => {
   await page.locator('.pdf-measurement').waitFor({state:'detached'})
@@ -221,7 +221,8 @@ try {
       const before=await saveJson(page,'en')
       const gate=delayed()
       await page.route('**/pdf-fonts/manifest.json',async route=>{ await gate.promise; await route.continue() })
-      const pending=page.waitForEvent('download')
+      const pending=page.waitForEvent('download',{timeout:45000})
+      void pending.catch(()=>{})
       await pdfButton(page,'en').focus()
       await page.keyboard.press('Enter')
       await busy(page).waitFor()
@@ -229,7 +230,7 @@ try {
       assert.equal(await busy(page).isEnabled(),false)
       await busy(page).evaluate(el=>el.click())
       await menu(page,'en').click()
-      assert.equal(await page.getByRole('button',{name:/^Export as PPT/}).isEnabled(),false)
+      assert.equal(await page.getByRole('button',{name:/^PPTX presentation/}).isEnabled(),false)
       const panel = await page.locator('#export-options').boundingBox()
       assert.ok(panel && panel.x >= 0 && panel.x + panel.width <= width)
       await page.keyboard.press('Escape')

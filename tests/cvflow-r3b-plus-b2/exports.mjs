@@ -86,11 +86,11 @@ try {
         await page.emulateMedia({ media: null });
         if (['ordinary-zh', 'ordinary-en-stacked'].includes(name)) {
           await button(page, lang === 'zh' ? '导出' : 'Export').click();
-          const notice = page.getByText(lang === 'zh' ? /暂不支持自定义栏位及局部加粗/ : /Custom column placement and partial bold are not yet supported/);
+          const notice = page.getByText(lang === 'zh' ? /不同办公软件及字体环境/ : /Layout may vary slightly across office apps/);
           assert.equal(await notice.isVisible(), true);
           await notice.locator('../..').screenshot({ path: join(output, `${name}-pptx-notice.png`) });
           const pending = page.waitForEvent('download');
-          await page.getByRole('button', { name: /^(导出为 PPT|Export as PPT)/ }).click();
+          await page.getByRole('button', { name: /^(PPTX 演示文稿|PPTX presentation)/ }).click();
           const file = await pending;
           const filename = `CVFlow-${data.personal.fullName}.pptx`;
           assert.equal(file.suggestedFilename(), filename);
