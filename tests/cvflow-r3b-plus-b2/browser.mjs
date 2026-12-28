@@ -116,6 +116,8 @@ if (!baseline) {
     const system = toggle(input);
     assert.equal(await system.isDisabled(), true);
     await screenshot(editor(input), 'editor-before.png');
+    // Keep the text under the pointer clear of the sticky toolbar.
+    await input.evaluate((element) => element.scrollIntoView({ block: 'center' }));
     // Drag across ALPHA on the first line of the native textarea.
     const box = await input.boundingBox();
     const width = await input.evaluate((el) => {

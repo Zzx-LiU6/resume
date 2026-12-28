@@ -68,19 +68,23 @@ def inspect_pptx(folder):
             slide = ET.fromstring(package.read("ppt/slides/slide1.xml"))
             shapes = slide.findall(".//p:sp", NS)
             boxes = [shape.find("p:txBody", NS) for shape in shapes]
-            paragraphs = [part.text or "" for part in slide.findall(".//a:t", NS)]
+            paragraphs = ["".join(node.text or "" for node in box.findall(".//a:t", NS))
+                          for box in boxes if box is not None]
             text = "\n".join(paragraphs)
             assert all(text.count(marker) == 1 for marker in case["markers"]), paragraphs
             assert all(marker not in text for marker in case["absent"]), paragraphs
-            order = [text.index(title) for title in case["titles"]]
-            assert order == sorted(order), order
             title_x = {
-                node.text: int(shape.find("p:spPr/a:xfrm/a:off", NS).get("x"))
-                for shape in shapes for node in shape.findall(".//a:t", NS)
-                if node.text in case["titles"]
+                value: int(shape.find("p:spPr/a:xfrm/a:off", NS).get("x"))
+                for shape, box in zip(shapes, boxes) if box is not None
+                for value in ["".join(node.text or "" for node in box.findall(".//a:t", NS))]
+                if value in case["titles"]
             }
             assert len(title_x) == len(case["titles"])
-            assert set(title_x.values()) == {round(8.3 * 914400)}, title_x
+            left_titles = case["leftTitles"]
+            assert [title for title, x in title_x.items() if x < 62 * 36000] == left_titles
+            assert [title for title, x in title_x.items() if x >= 62 * 36000] == [
+                title for title in case["titles"] if title not in left_titles
+            ]
             assert any(box is None for box in boxes)
             assert not slide.findall(".//a:hlinkClick", NS)
             results[case["filename"]] = {"editable_text_boxes": sum(b is not None for b in boxes),

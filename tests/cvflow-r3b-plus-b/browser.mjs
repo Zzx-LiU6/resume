@@ -281,20 +281,20 @@ if (!baseline) {
     const moduleTitle = lang === 'zh' ? '已置左的简介' : 'Intro placed left';
     saved.state.sections.find(({ type }) => type === 'intro').title = { zh: moduleTitle, en: moduleTitle, visible: true };
     saved.state.sections.find(({ type }) => type === 'campus').visible = false;
-    scenario(`actual ${lang} PPTX uses legacy columns and shows the transition notice`, saved, async (page) => {
+    scenario(`actual ${lang} PPTX uses configured columns and shows the compatibility notice`, saved, async (page) => {
       const zh = lang === 'zh';
       await button(page, zh ? '导出' : 'Export').click();
-      const notice = page.getByText(zh ? /暂不支持自定义栏位/ : /Custom column placement and partial bold are not yet supported/);
+      const notice = page.getByText(zh ? /不同办公软件及字体环境/ : /Layout may vary slightly across office apps/);
       assert.equal(await notice.isVisible(), true);
       await notice.locator('../..').screenshot({ path: join(output, `pptx-notice-${lang}.png`) });
       const pending = page.waitForEvent('download');
-      await page.getByRole('button', { name: /^(导出为 PPT|Export as PPT)/ }).click();
+      await page.getByRole('button', { name: /^(PPTX 演示文稿|PPTX presentation)/ }).click();
       const download = await pending;
       const data = saved.state.data;
       const filename = `CVFlow-${data.personal.fullName}.pptx`;
       assert.equal(download.suggestedFilename(), filename);
       await download.saveAs(join(output, filename));
-      pptx.push({ filename, markers: [moduleTitle, data.intro, data.education[0].school, data.work[0].org,
+      pptx.push({ filename, leftTitles: zh ? [moduleTitle, '工作经历', '专业技能'] : [moduleTitle, 'Work Experience', 'Professional Skills'], markers: [moduleTitle, data.intro, data.education[0].school, data.work[0].org,
         data.internship[0].org, data.project[0].name, data.skills[0].name, data.awards[0].name, data.evaluation],
       absent: [data.campus[0].org], titles: zh ? [moduleTitle, '教育背景', '工作经历', '实习经历', '项目经历', '专业技能', '荣誉奖项', '自我评价']
         : [moduleTitle, 'Education', 'Work Experience', 'Internship Experience', 'Project Experience', 'Professional Skills', 'Honors & Awards', 'Self Evaluation'] });

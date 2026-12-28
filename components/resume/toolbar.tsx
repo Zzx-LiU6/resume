@@ -4,8 +4,8 @@ import { useRef, useState } from "react"
 import { ChevronDown, Columns2, Download, FileText, FileType, Languages, LoaderCircle, Printer, Rows2, Sparkles, Type, RotateCcw } from "lucide-react"
 import { APP_TITLE, type Lang, type ThemeId, THEMES } from "@/lib/resume-types"
 import { cn } from "@/lib/utils"
-import { PdfExportFeedback } from "./pdf-export-feedback"
-import type { PdfExportStatus } from "./use-pdf-export"
+import { ExportFeedback } from "./export-feedback"
+import type { ExportFormat, ExportStatus } from "./use-resume-export"
 
 export type LayoutMode = "split" | "stacked"
 
@@ -23,13 +23,11 @@ export function Toolbar({
   onLangChange,
   fontScale,
   onFontScaleChange,
-  onExportPDF,
+  onExport,
   onPrintPDF,
-  onCancelPDF,
-  onDismissPDF,
-  pdfStatus,
-  pptBusy,
-  onExportPPT,
+  onCancelExport,
+  onDismissExport,
+  exportStatus,
   onRewriteWork,
   aiPhase,
   canUndoRewrite,
@@ -44,13 +42,11 @@ export function Toolbar({
   onLangChange: (l: Lang) => void
   fontScale: number
   onFontScaleChange: (v: number) => void
-  onExportPDF: () => void
+  onExport: (format: ExportFormat) => void
   onPrintPDF: () => void
-  onCancelPDF: () => void
-  onDismissPDF: () => void
-  pdfStatus: PdfExportStatus
-  pptBusy: boolean
-  onExportPPT: () => void
+  onCancelExport: () => void
+  onDismissExport: () => void
+  exportStatus: ExportStatus
   onRewriteWork: () => void
   aiPhase: "idle" | "loading" | "preview"
   canUndoRewrite: boolean
@@ -59,9 +55,25 @@ export function Toolbar({
 }) {
   const [exportOpen, setExportOpen] = useState(false)
   const zh = lang === "zh"
-  const pdfBusy = pdfStatus.kind === "busy"
+  const busy = exportStatus.kind === "busy"
   const exportMenu = useRef<HTMLButtonElement>(null)
-  const pdfLabel = pdfBusy ? (zh ? "正在生成 PDF…" : "Generating PDF…") : (zh ? "导出 PDF" : "Export PDF")
+  const closeMenu = () => {
+    setExportOpen(false)
+    exportMenu.current?.focus()
+  }
+  const exportOptions = [
+    { id: "pdf", icon: FileText, title: zh ? "PDF 文档" : "PDF document",
+      detail: zh ? "保留主题及排版，直接下载。" : "Download with the theme and layout preserved.",
+      action: () => onExport("pdf") },
+    { id: "pptx", icon: FileType, title: zh ? "PPTX 演示文稿" : "PPTX presentation",
+      detail: zh ? "下载后可继续编辑。不同办公软件及字体环境可能导致排版存在细微差异。"
+        : "Edit after downloading. Layout may vary slightly across office apps and installed fonts.",
+      action: () => onExport("pptx") },
+    { id: "print", icon: Printer, title: zh ? "兼容打印" : "Browser printing",
+      detail: zh ? "备用方式，效果受浏览器打印设置影响。"
+        : "Fallback option. Results depend on browser print settings.",
+      action: onPrintPDF },
+  ]
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
@@ -138,20 +150,18 @@ export function Toolbar({
             </button>
           )}
 
-          <div className="flex flex-wrap items-center gap-1 sm:relative"
-            onKeyDown={(event) => {
-              if (exportOpen && event.key === "Escape") {
-                setExportOpen(false)
-                exportMenu.current?.focus()
-              }
-            }}>
+          <div className="flex items-center sm:relative" onKeyDown={(event) => {
+            if (exportOpen && event.key === "Escape") closeMenu()
+          }} onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setExportOpen(false)
+          }}>
             <div className="flex items-stretch rounded-md bg-primary text-primary-foreground shadow-sm">
-              <button type="button" onClick={onExportPDF} disabled={pdfBusy || pptBusy} aria-busy={pdfBusy}
+              <button type="button" onClick={() => onExport("pdf")} disabled={busy} aria-busy={busy}
                 className="flex items-center gap-1.5 rounded-l-md px-3 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-70">
-                {pdfBusy
+                {busy
                   ? <LoaderCircle aria-hidden className="h-4 w-4 motion-safe:animate-spin" />
                   : <Download aria-hidden className="h-4 w-4" />}
-                {pdfLabel}
+                {zh ? "导出 PDF" : "Export PDF"}
               </button>
               <button ref={exportMenu} type="button" onClick={() => setExportOpen(!exportOpen)}
                 aria-label={zh ? "导出" : "Export"} aria-expanded={exportOpen} aria-controls="export-options"
@@ -159,45 +169,28 @@ export function Toolbar({
                 <ChevronDown aria-hidden className={cn("h-4 w-4 transition-transform", exportOpen && "rotate-180")} />
               </button>
             </div>
-            {pdfBusy && (
-              <button type="button" onClick={onCancelPDF} className="rounded-md px-2 py-2 text-sm hover:bg-muted">
-                {zh ? "取消 PDF 导出" : "Cancel PDF export"}
-              </button>
-            )}
             {exportOpen && (
-              <div id="export-options" className="absolute right-4 top-full z-50 mt-1 w-56 sm:right-0 rounded-md border border-border bg-background shadow-lg">
-                <button
-                  type="button"
-                  onClick={() => { setExportOpen(false); exportMenu.current?.focus(); onPrintPDF() }}
-                  className="flex w-full items-center gap-2 px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  <Printer aria-hidden className="h-4 w-4" />
-                  <span>{zh ? "兼容打印" : "Browser printing"}</span>
-                </button>
-                <p className="px-4 pb-2 text-xs text-muted-foreground">
-                  {zh ? "受浏览器背景、页眉页脚设置及系统字体影响。" : "Depends on background and header/footer settings and system fonts."}
-                </p>
-                <button
-                  type="button"
-                  disabled={pdfBusy || pptBusy}
-                  onClick={() => { onExportPPT(); setExportOpen(false); exportMenu.current?.focus() }}
-                  className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors border-t border-border disabled:opacity-60"
-                >
-                  <FileType className="h-4 w-4" />
-                  <span>{zh ? "导出为 PPT" : "Export as PPT"}</span>
-                  <span className="ml-auto text-xs text-amber-500">{zh ? "实验性" : "Experimental"}</span>
-                </button>
-                <div className="border-t border-border px-4 py-2">
-                  <p className="text-xs text-muted-foreground">
-                    {zh ? "PPTX 导出为实验性功能，暂不支持自定义栏位及局部加粗，排版可能与预览存在差异。" : "PPTX export is experimental. Custom column placement and partial bold are not yet supported, so the layout may differ from the preview."}
-                  </p>
-                </div>
+              <div id="export-options" className="absolute right-4 top-full z-50 mt-1 max-h-[60dvh] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-border bg-background shadow-lg sm:right-0">
+                {exportOptions.map(({ id, icon: Icon, title, detail, action }) => (
+                  <button key={id} type="button" disabled={busy && id !== "print"}
+                    aria-labelledby={`export-${id}-title`} aria-describedby={`export-${id}-detail`}
+                    onClick={() => { closeMenu(); action() }}
+                    className={cn("flex w-full items-start gap-2 border-b border-border px-3 py-2 text-left last:border-0 hover:bg-muted disabled:opacity-60",
+                      id === "print" && "text-muted-foreground")}>
+                    <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium" id={`export-${id}-title`}>{title}</span>
+                      <span className="block text-xs text-muted-foreground" id={`export-${id}-detail`}>{detail}</span>
+                    </span>
+                  </button>
+                ))}
               </div>
             )}
           </div>
         </div>
       </div>
-      <PdfExportFeedback status={pdfStatus} lang={lang} onPrint={onPrintPDF} onDismiss={onDismissPDF} />
+      <ExportFeedback status={exportStatus} lang={lang} onPrint={onPrintPDF}
+        onCancel={onCancelExport} onDismiss={onDismissExport} />
     </header>
   )
 }

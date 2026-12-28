@@ -73,7 +73,7 @@ async function downloads(p,name){
  await p.pdf({path:out+'/'+name+'.pdf',preferCSSPageSize:true,printBackground:true});
  await click(p,'导出');
  const deferred=p.waitForEvent('download',{timeout:15000});
- await p.getByRole('button',{name:/导出为 PPT/}).click();
+ await p.getByRole('button',{name:/PPTX 演示文稿/}).click();
  const download=await deferred;
  await download.saveAs(out+'/'+name+'.pptx');
  return {filename:download.suggestedFilename(),titles:await titles(p),photo:await preview(p).locator('img').count()};
@@ -339,7 +339,7 @@ async function downloads(p,name){
   for(let i=0;i<2;i++){
    await click(p,'导出');
    const download=p.waitForEvent('download');
-   await p.getByRole('button',{name:/导出为 PPT/}).click();
+   await p.getByRole('button',{name:/PPTX 演示文稿/}).click();
    const file=await download;size.push(fs.statSync(await file.path()).size);
   }
   return {size,dialogs,buttonRestored:await b(p,'导出').isEnabled()};
@@ -374,7 +374,7 @@ async function downloads(p,name){
   const blocked=[];
   await p.route('**/_next/static/chunks/*.js',r=>{blocked.push(new URL(r.request().url()).pathname);return r.abort('failed');});
   await click(p,'导出');
-  await p.getByRole('button',{name:/导出为 PPT/}).click();
+  await p.getByRole('button',{name:/PPTX 演示文稿/}).click();
   await tick(p);await tick(p);
   return {blocked,dialogs,errors,buttonEnabled:await b(p,'导出').isEnabled()};
  }));

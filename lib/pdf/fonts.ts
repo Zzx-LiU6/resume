@@ -1,5 +1,8 @@
+import { yieldExportWork as yieldPdfWork } from "../resume-export/pagination"
 import { PdfExportError, type PdfField } from "./errors"
 import type { FontFaceSpec, FontManifest } from "./plan"
+
+export { yieldPdfWork }
 
 export const pdfFontStack = "CVFlowPdfGeist, CVFlowPdfCJK, CVFlowPdfSymbols"
 const segmenter = new Intl.Segmenter()
@@ -11,11 +14,6 @@ const activeFaces = new Map<string, FontFace>()
 let manifest: FontManifest | undefined
 
 export type FontScan = { selected: Set<string>; cache: Map<string, string> }
-
-export function yieldPdfWork() {
-  const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler
-  return scheduler?.yield?.() ?? new Promise<void>((resolve) => setTimeout(resolve, 0))
-}
 
 function contains(ranges: FontFaceSpec["ranges"], code: number) {
   let left = 0

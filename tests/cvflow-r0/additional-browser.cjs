@@ -26,9 +26,9 @@ const devOrigin = localOrigin(process.env.CV_AUDIT_DEV || 'http://127.0.0.1:3101
  await page.screenshot({path:evidence+'/mobile-export-menu.png'});
  await page.keyboard.press('Escape');
  const escapeDismissed=!(await menu.count());
- await page.getByRole('button',{name:/导出为 PPT/}).waitFor();
+ await page.getByRole('button',{name:/PPTX 演示文稿/}).waitFor();
  const d=page.waitForEvent('download');
- await page.getByRole('button',{name:/导出为 PPT/}).tap();
+ await page.getByRole('button',{name:/PPTX 演示文稿/}).tap();
  const download=await d;
  result.touch390={name:await page.getByLabel('姓名').inputValue(),previewUpdated:(await page.locator('#resume-preview').textContent()).includes('合成触屏正文'),jd:await page.locator('#jd-input').inputValue(),export:download.suggestedFilename(),menuRect,escapeDismissed};
  await device.close();

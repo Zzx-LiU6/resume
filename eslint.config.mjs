@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 export default defineConfig([
-  { ignores: ["public/pdf-worker.js"] },
+  { ignores: ["public/pdf-worker.js", "public/pptx-worker.js", "public/pptx-writer.js"] },
   ...nextVitals,
   ...nextTs,
   {

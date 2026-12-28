@@ -323,7 +323,7 @@ try {
         assert.equal(await paper(page).locator('a[href^="mailto:"]').count(), 0);
         const pdf = await print(page, `email-${lang}`, { markers: [expectedEmail, 'WrapTail', originalName.trim()],
           absent: ['mailto:', 'CVFlow'], split: zh, photos: 1 }, lang);
-        const pptx = await download(page, /^(Export as PPT|导出为 PPT)/, zh ? '导出' : 'Export');
+        const pptx = await download(page, /^(PPTX presentation|PPTX 演示文稿)/, zh ? '导出' : 'Export');
         assert.equal(pptx, exportName);
         const pending = page.waitForEvent('download');
         await button(page, zh ? '导出 JSON' : 'Export JSON').click();
@@ -351,9 +351,9 @@ try {
             assert.equal(await contact.textContent(), shown);
           }
           await name.fill('  ');
-          assert.equal(await download(page, /^Export as PPT/), 'CVFlow-Resume.pptx');
+          assert.equal(await download(page, /^PPTX presentation/), 'CVFlow-Resume.pptx');
           await name.fill('  Fresh / 名称?  ');
-          assert.equal(await download(page, /^Export as PPT/), 'CVFlow-Fresh  名称.pptx');
+          assert.equal(await download(page, /^PPTX presentation/), 'CVFlow-Fresh  名称.pptx');
 
           await button(page, 'Save Draft').click();
           await page.reload();
