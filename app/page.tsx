@@ -113,8 +113,8 @@ export default function Page() {
         onDismissExport={resumeExport.dismiss}
         onRewriteWork={() => void ai.start(jd)}
         aiPhase={ai.phase.kind}
-        canUndoRewrite={ai.canUndo}
-        onUndoRewrite={ai.undo}
+        historyAction={ai.historyAction}
+        onReplayRewrite={ai.replay}
         onCancelRewrite={ai.cancel}
         saveIndicator={<DraftSaveIndicator status={draft.status} lang={lang} />}
       />
@@ -124,7 +124,7 @@ export default function Page() {
 
       {ai.notice && <AiFeedback notice={ai.notice} lang={lang} />}
       {ai.phase.kind === "preview" && (
-        <AiSuggestions edits={ai.phase.edits} data={data} sections={sections} excluded={ai.phase.excluded} lang={lang} onConfirm={ai.confirm} onCancel={ai.cancel} />
+        <AiSuggestions range={ai.phase.range} edits={ai.phase.edits} data={data} sections={sections} excluded={ai.phase.excluded} lang={lang} onConfirm={ai.confirm} onCancel={ai.cancel} />
       )}
 
       <Workbench lang={lang}

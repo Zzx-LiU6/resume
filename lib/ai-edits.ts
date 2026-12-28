@@ -7,8 +7,8 @@ export type AiEdit = { before: AiTarget; after: AiTarget; beforeFormat?: AiForma
 
 export type AiSection = AiTarget["section"]
 
-export function collectTargets(data: ResumeData, sections: SectionMeta[], section?: AiSection): AiTarget[] {
-  const targets: AiTarget[] = [
+export function collectTargetScope(data: ResumeData, sections: SectionMeta[], section?: AiSection) {
+  const candidates: AiTarget[] = [
     { section: "intro", field: "text", value: data.intro },
     { section: "evaluation", field: "text", value: data.evaluation },
     ...data.work.map(({ id, bullets }): AiTarget => ({ section: "work", field: "bullets", id, value: [...bullets] })),
@@ -17,9 +17,20 @@ export function collectTargets(data: ResumeData, sections: SectionMeta[], sectio
     ...data.skills.map(({ id, desc }): AiTarget => ({ section: "skills", field: "desc", id, value: desc })),
   ]
   const visible = new Set(sections.filter((item) => item.visible).map((item) => item.type))
-  return targets.filter((target) =>
-    visible.has(target.section) && (!section || target.section === section) && hasEditableText(target),
-  )
+  const targets: AiTarget[] = []
+  let hidden = 0
+  let empty = 0
+  for (const target of candidates) {
+    if (section && target.section !== section) continue
+    if (!visible.has(target.section)) hidden++
+    else if (!hasEditableText(target)) empty++
+    else targets.push(target)
+  }
+  return { targets, hidden, empty }
+}
+
+export function collectTargets(data: ResumeData, sections: SectionMeta[], section?: AiSection): AiTarget[] {
+  return collectTargetScope(data, sections, section).targets
 }
 
 export function prepareEdits(before: AiTarget[], changes: AiTarget[], snapshot?: ResumeData): AiEdit[] {

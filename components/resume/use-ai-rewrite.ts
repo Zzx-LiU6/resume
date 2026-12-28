@@ -5,7 +5,7 @@ import {
   AI_ERRORS, AI_VERSION, CLIENT_TIMEOUT_MS, MAX_REQUEST_BYTES, parseResponse, record, validRequest,
   type AiError, type AiRequest, type AiTarget,
 } from "@/lib/ai-contract"
-import { applyEdits, collectTargets, prepareEdits, type AiEdit, type AiSection } from "@/lib/ai-edits"
+import { applyEdits, collectTargetScope, prepareEdits, type AiEdit, type AiSection } from "@/lib/ai-edits"
 import type { ResumeDraft } from "./use-resume-draft"
 
 import { resolveRewriteUrl } from "@/lib/rewrite-url"
@@ -13,16 +13,27 @@ import type { SectionType } from "@/lib/resume-types"
 
 const rewriteUrl = resolveRewriteUrl(process.env.NEXT_PUBLIC_CVFLOW_REWRITE_URL)
 
-export type AiNotice =
-  | { kind: AiError | "offline" | "invalidated" | "no_targets" | "no_changes" | "configuration" }
-  | { kind: "applied" | "undone"; count: number; skipped: number; hidden?: number }
-
 type Scope = { mode: AiRequest["mode"]; section?: AiSection }
+export type AiRange = Scope & { sent: number; suggested: number; hidden: number; empty: number }
+export type AiHistoryAction = "undo" | "redo"
+type History = { revision: number; action: AiHistoryAction; edits: AiEdit[] }
+
+export type AiNotice =
+  | { kind: AiError | "offline" | "invalidated" | "configuration" }
+  | { kind: "no_targets" | "no_changes"; range: AiRange }
+  | { kind: "applied"; count: number; skipped: number; hidden: number; range: AiRange }
+  | { kind: "undone" | "redone"; count: number; skipped: number }
+
 type Phase = { kind: "idle" } | ({ kind: "loading" } & Scope)
-  | ({ kind: "preview"; edits: AiEdit[]; excluded: SectionType[] } & Scope)
+  | ({ kind: "preview"; edits: AiEdit[]; excluded: SectionType[]; range: AiRange } & Scope)
 type Run = {
-  controller: AbortController; timeout: number; isCurrentDocument: () => boolean;
-  targets: AiTarget[]; excluded: Set<SectionType>;
+  controller: AbortController
+  timeout: number
+  checkPending: () => boolean
+  awaitingResponse: boolean
+  isCurrentDocument: () => boolean
+  targets: AiTarget[]
+  excluded: Set<SectionType>
 }
 
 function responseError(status: number, body: unknown): AiError {
@@ -46,15 +57,32 @@ export function useAiRewrite(draft: ResumeDraft) {
   const sequence = useRef(0)
   const [phase, setPhase] = useState<Phase>({ kind: "idle" })
   const [notice, setNotice] = useState<AiNotice | null>(null)
-  const [undoRecord, setUndoRecord] = useState<{ revision: number; edits: AiEdit[] } | null>(null)
-  const canUndo = undoRecord !== null && undoRecord.revision === draft.revision
+  const historyRef = useRef<History | null>(null)
+  const [history, setHistory] = useState<History | null>(null)
+  const historyAction = history?.revision === draft.revision ? history.action : undefined
 
-  useEffect(() => () => {
-    const run = active.current
-    active.current = null
-    if (run) {
-      window.clearTimeout(run.timeout)
-      run.controller.abort()
+  const recordHistory = (next: History | null) => {
+    historyRef.current = next
+    setHistory(next)
+  }
+
+  useEffect(() => {
+    const resume = () => { active.current?.checkPending() }
+    document.addEventListener("visibilitychange", resume)
+    document.addEventListener("resume", resume)
+    window.addEventListener("pageshow", resume)
+    window.addEventListener("focus", resume)
+    return () => {
+      document.removeEventListener("visibilitychange", resume)
+      document.removeEventListener("resume", resume)
+      window.removeEventListener("pageshow", resume)
+      window.removeEventListener("focus", resume)
+      const run = active.current
+      active.current = null
+      if (run) {
+        window.clearTimeout(run.timeout)
+        run.controller.abort()
+      }
     }
   }, [])
 
@@ -70,9 +98,9 @@ export function useAiRewrite(draft: ResumeDraft) {
   }
 
   const invalidate = () => {
-    const hadResult = active.current !== null || canUndo
+    const hadResult = active.current !== null || historyRef.current !== null
     end(hadResult ? { kind: "invalidated" } : null)
-    setUndoRecord(null)
+    recordHistory(null)
   }
 
   const excludeSection = (section: SectionType) => {
@@ -85,9 +113,12 @@ export function useAiRewrite(draft: ResumeDraft) {
   const start = async (inputJD: string, section?: AiSection) => {
     if (active.current || !draft.isCurrentDocument() || draft.status.kind === "loading") return
     const snapshot = draft.currentSnapshot()
-    const targets = collectTargets(snapshot.data, snapshot.sections, section)
+    const { targets, hidden, empty } = collectTargetScope(snapshot.data, snapshot.sections, section)
+    const jd = inputJD.trim()
+    const scope: Scope = { mode: jd ? "targeted" : "general", section }
+    const range: AiRange = { ...scope, sent: targets.length, suggested: 0, hidden, empty }
     if (!targets.length) {
-      setNotice({ kind: "no_targets" })
+      setNotice({ kind: "no_targets", range })
       return
     }
 
@@ -95,11 +126,10 @@ export function useAiRewrite(draft: ResumeDraft) {
       setNotice({ kind: "configuration" })
       return
     }
-    const jd = inputJD.trim()
     const request: AiRequest = {
       version: AI_VERSION,
       requestId: String(++sequence.current),
-      mode: jd ? "targeted" : "general",
+      mode: scope.mode,
       lang: snapshot.lang,
       jd,
       targets,
@@ -110,17 +140,31 @@ export function useAiRewrite(draft: ResumeDraft) {
       return
     }
 
+    const deadline = Date.now() + CLIENT_TIMEOUT_MS
     const run: Run = {
       controller: new AbortController(),
       timeout: window.setTimeout(() => {
-        if (active.current === run) end({ kind: "timeout" })
+        if (active.current === run && run.awaitingResponse) end({ kind: "timeout" })
       }, CLIENT_TIMEOUT_MS),
+      awaitingResponse: true,
+      checkPending: () => {
+        if (active.current !== run || !run.awaitingResponse) return false
+        if (!run.isCurrentDocument()) {
+          end({ kind: "invalidated" })
+          return false
+        }
+        // Background throttling can delay the timeout callback beyond the wall-clock deadline.
+        if (Date.now() >= deadline) {
+          end({ kind: "timeout" })
+          return false
+        }
+        return true
+      },
       isCurrentDocument: draft.isCurrentDocument,
       targets,
       excluded: new Set(),
     }
     active.current = run
-    const scope = { mode: request.mode, section }
     setPhase({ kind: "loading", ...scope })
     setNotice(null)
 
@@ -133,14 +177,14 @@ export function useAiRewrite(draft: ResumeDraft) {
         body,
         signal: run.controller.signal,
       })
+      if (!run.checkPending()) return
       let payload: unknown
       try {
         payload = await response.json()
       } catch {
         payload = null
       }
-      if (active.current !== run) return
-      if (!run.isCurrentDocument()) return end({ kind: "invalidated" })
+      if (!run.checkPending()) return
       if (!response.ok) return end({ kind: responseError(response.status, payload) })
       if (record(payload) && ((Object.hasOwn(payload, "version") && payload.version !== AI_VERSION)
         || (!Object.hasOwn(payload, "version") && Object.hasOwn(payload, "choices")))) {
@@ -149,12 +193,13 @@ export function useAiRewrite(draft: ResumeDraft) {
 
       const changes = parseResponse(payload, request)
       if (!changes) return end({ kind: "invalid_response" })
-      if (!changes.length) return end({ kind: "no_changes" })
       const edits = prepareEdits(targets, changes, snapshot.data)
-      if (!edits.length) return end({ kind: "no_changes" })
-      setPhase({ kind: "preview", edits, excluded: [...run.excluded], ...scope })
+      if (!run.checkPending()) return
+      if (!edits.length) return end({ kind: "no_changes", range })
+      run.awaitingResponse = false
+      setPhase({ kind: "preview", edits, excluded: [...run.excluded], range: { ...range, suggested: edits.length }, ...scope })
     } catch {
-      if (active.current === run) end({ kind: run.isCurrentDocument() ? "offline" : "invalidated" })
+      if (run.checkPending()) end({ kind: "offline" })
     } finally {
       window.clearTimeout(run.timeout)
     }
@@ -171,22 +216,31 @@ export function useAiRewrite(draft: ResumeDraft) {
         run.excluded.has(before.section) || !current.sections.some((item) => item.type === before.section && item.visible),
       )
       const result = applyEdits(current.data, phase.edits, false, hidden.map(({ before }) => before.section))
-      if (result.applied.length) setUndoRecord({ revision: draft.revision, edits: result.applied })
-      setNotice({ kind: "applied", count: result.applied.length, skipped: result.skipped - hidden.length, hidden: hidden.length })
+      if (result.applied.length) recordHistory({ revision: draft.revision, action: "undo", edits: result.applied })
+      setNotice({ kind: "applied", count: result.applied.length, skipped: result.skipped - hidden.length, hidden: hidden.length, range: phase.range })
       return result.data === current.data ? current : { ...current, data: result.data }
     })
   }
 
-  const undo = () => {
-    if (!undoRecord || active.current) return
-    if (!canUndo || !draft.isCurrentDocument()) return invalidate()
-    setUndoRecord(null)
+  const replay = (action: AiHistoryAction) => {
+    const batch = historyRef.current
+    if (!batch || action !== batch.action || active.current) return
+    if (batch.revision !== draft.revision || !draft.isCurrentDocument()) return invalidate()
+    // Consume this direction synchronously so stale clicks cannot replay it twice.
+    historyRef.current = null
     draft.edit((current) => {
-      const result = applyEdits(current.data, undoRecord.edits, true)
-      setNotice({ kind: "undone", count: result.applied.length, skipped: result.skipped })
+      const undo = action === "undo"
+      const hidden = batch.edits.filter(({ before }) =>
+        !current.sections.some((section) => section.type === before.section && section.visible),
+      ).map(({ before }) => before.section)
+      const result = applyEdits(current.data, batch.edits, undo, hidden)
+      recordHistory(result.applied.length
+        ? { revision: batch.revision, action: undo ? "redo" : "undo", edits: result.applied }
+        : null)
+      setNotice({ kind: undo ? "undone" : "redone", count: result.applied.length, skipped: result.skipped })
       return result.data === current.data ? current : { ...current, data: result.data }
     })
   }
 
-  return { phase, notice, canUndo, start, confirm, undo, invalidate, excludeSection, cancel: () => end({ kind: "cancelled" }) }
+  return { phase, notice, historyAction, start, confirm, replay, invalidate, excludeSection, cancel: () => end({ kind: "cancelled" }) }
 }
